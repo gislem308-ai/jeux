@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>3D Sea Runner - CR7 (PC & Téléphone)</title>
+  <title>3D Sea Runner - CR7 (PC & Mobile)</title>
   <style>
     * {
       box-sizing: border-box;
@@ -21,7 +21,7 @@
       user-select: none;
     }
 
-    /* Page d'accueil: Choix PC ou Téléphone */
+    /* Start menu: Choose PC or Mobile */
     #startMenu {
       position: fixed;
       inset: 0;
@@ -126,7 +126,7 @@
       display: none;
     }
 
-    /* Contrôles tactiles pour Téléphone */
+    /* Touch controls for Mobile */
     #mobileControls {
       position: fixed;
       bottom: 18px;
@@ -177,7 +177,7 @@
       display: none;
     }
 
-    /* Game Over */
+    /* Game Over modal */
     #gameOver {
       position: fixed;
       top: 50%;
@@ -225,38 +225,38 @@
 </head>
 <body>
 
-  <!-- Page d'accueil -->
+  <!-- Landing Menu -->
   <div id="startMenu">
-    <h1>⚽ CR7 Sea Runner 3D</h1>
-    <p>Kifach t7eb tal3ab el lo3ba?</p>
+    <h1>CR7 Sea Runner 3D</h1>
+    <p>How do you want to play?</p>
     <div class="mode-buttons">
       <button class="mode-card" onclick="selectMode('pc')">
         <span class="mode-icon">💻</span>
         <span class="mode-title">PC</span>
-        <span class="mode-desc">Clavier (A / D / W / S ou Flèches)</span>
+        <span class="mode-desc">Keyboard (A / D / W / S or Arrow Keys)</span>
       </button>
       <button class="mode-card" onclick="selectMode('mobile')">
         <span class="mode-icon">📱</span>
-        <span class="mode-title">Téléphone</span>
-        <span class="mode-desc">Touch Screen (Swipe & Boutons)</span>
+        <span class="mode-title">Mobile</span>
+        <span class="mode-desc">Touch Screen (Swipe & Buttons)</span>
       </button>
     </div>
   </div>
 
-  <!-- UI en jeu -->
+  <!-- In-Game UI -->
   <div id="ui">
     <div>🪙 Coins: <b id="coins">0</b></div>
     <div>🏃 Distance: <b id="distance">0</b> m</div>
-    <div>⏱️ Temps: <b id="timer">0.0</b> s</div>
+    <div>⏱️ Time: <b id="timer">0.0</b> s</div>
   </div>
 
   <button id="menuBtn" onclick="backToMenu()">☰ Menu</button>
 
   <div id="controls">
-    <b>Contrôles PC:</b> Gauche/Droite (<b>A / D</b> ou Flèches) • Saut (<b>W / ↑ / Space</b>) • Slide (<b>S / ↓</b>)
+    <b>PC Controls:</b> Left/Right (<b>A / D</b> or Arrows) • Jump (<b>W / ↑ / Space</b>) • Slide (<b>S / ↓</b>)
   </div>
 
-  <div id="swipeHint">👆 Glisse (Swipe) ou utilise les boutons</div>
+  <div id="swipeHint">👆 Swipe anywhere or use the buttons</div>
 
   <div id="mobileControls">
     <div class="touch-group">
@@ -273,15 +273,15 @@
     <h2>Game Over! 💥</h2>
     <p id="finalStats"></p>
     <div class="go-actions">
-      <button class="action-btn" onclick="resetGame()">Rejouer</button>
+      <button class="action-btn" onclick="resetGame()">Play Again</button>
       <button class="action-btn secondary" onclick="backToMenu()">Menu</button>
     </div>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js?v=3"></script>
 
   <script>
-    let playMode = null; // 'pc' ou 'mobile'
+    let playMode = null; // 'pc' or 'mobile'
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x4fc3f7);
@@ -305,7 +305,7 @@
 
     const LANES = [-2.5, 0, 2.5];
 
-    // B7ar wesi3 fou9 el me
+    // Animated sea surface
     const seaMat = new THREE.MeshStandardMaterial({
       color: 0x0288d1,
       roughness: 0.25,
@@ -326,7 +326,7 @@
       seaBaseZ[i] = seaPosAttr.getZ(i);
     }
 
-    // 3 Pontons / passerelles fi fou9 l'b7ar
+    // Three wooden docks over the sea
     const dockWoodMat = new THREE.MeshStandardMaterial({ color: 0x8d6e63, roughness: 0.85 });
     const edgeMat = new THREE.MeshStandardMaterial({ color: 0x5d4037, roughness: 0.9 });
 
@@ -363,7 +363,7 @@
       return new THREE.CanvasTexture(canvas);
     }
 
-    // Character CR7 low-poly
+    // Low-poly CR7 character group
     const player = new THREE.Group();
     const cr7Body = new THREE.Group();
     player.add(cr7Body);
@@ -432,7 +432,7 @@
     const leftLeg = makeLeg(-0.24);
     const rightLeg = makeLeg(0.24);
 
-    // Bateau
+    // Tall sea boat obstacle
     function createSeaBoat() {
       const boat = new THREE.Group();
 
@@ -468,7 +468,7 @@
       return boat;
     }
 
-    // Lou7 mkaser
+    // Broken wooden planks obstacle
     function createLowBrokenWood() {
       const woodGroup = new THREE.Group();
 
@@ -499,7 +499,7 @@
       return woodGroup;
     }
 
-    // 3asfour a7mer
+    // Red bird obstacle (slide underneath)
     function createRedBird() {
       const birdGroup = new THREE.Group();
 
@@ -574,11 +574,9 @@
     function adjustCameraForDevice() {
       camera.aspect = window.innerWidth / window.innerHeight;
       if (camera.aspect < 1) {
-        // Portrait (Téléphone): n9arrbou el caméra chwaya bch el pistes ybanou mriglin
         camera.fov = 78;
         camera.position.set(0, 6.0, 10.2);
       } else {
-        // Paysage / PC
         camera.fov = 70;
         camera.position.set(0, 5.5, 9.0);
       }
@@ -704,7 +702,7 @@
       }
     }
 
-    // Contrôles Clavier (PC)
+    // Keyboard controls (PC)
     window.addEventListener('keydown', (e) => {
       if (!playMode || gameOver) return;
 
@@ -714,7 +712,7 @@
       if (e.code === 'KeyS' || e.code === 'ArrowDown') triggerSlide();
     });
 
-    // Contrôles Tactiles: Boutons Téléphone
+    // Touch button controls (Mobile)
     function bindTouchButton(id, action) {
       const btn = document.getElementById(id);
       btn.addEventListener('touchstart', (e) => {
@@ -733,7 +731,7 @@
     bindTouchButton('btnUp', triggerJump);
     bindTouchButton('btnDown', triggerSlide);
 
-    // Contrôles Tactiles: Swipe sur tout l'écran
+    // Swipe gesture controls (Mobile)
     let touchStartX = 0;
     let touchStartY = 0;
     let swipedThisTouch = false;
@@ -908,7 +906,7 @@
               gameOver = true;
               const finalTime = ((Date.now() - startTime) / 1000).toFixed(1);
               document.getElementById('finalStats').innerText =
-                `Coins: ${coinsCount} 🪙 | Distance: ${Math.floor(distance)} m | Temps: ${finalTime} s`;
+                `Coins: ${coinsCount} 🪙 | Distance: ${Math.floor(distance)} m | Time: ${finalTime} s`;
               document.getElementById('gameOver').style.display = 'block';
             }
 
