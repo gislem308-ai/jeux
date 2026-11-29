@@ -38,15 +38,6 @@
       50% { transform: translateY(-7px); }
     }
 
-    @keyframes pulseGlowGold {
-      0%, 100% {
-        box-shadow: 0 0 0 0 rgba(255, 209, 102, 0.42), 0 10px 25px rgba(0, 0, 0, 0.35);
-      }
-      50% {
-        box-shadow: 0 0 24px 4px rgba(255, 209, 102, 0.28), 0 12px 28px rgba(0, 0, 0, 0.42);
-      }
-    }
-
     @keyframes shimmerSweep {
       0% { transform: translateX(-140%) skewX(-20deg); }
       100% { transform: translateX(260%) skewX(-20deg); }
@@ -89,16 +80,6 @@
       }
     }
 
-    @keyframes borderPulse {
-      0%, 100% { border-color: rgba(255, 209, 102, 0.45); }
-      50% { border-color: rgba(56, 189, 248, 0.65); }
-    }
-
-    @keyframes subtleSpin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -117,17 +98,19 @@
       user-select: none;
     }
 
-    /* Custom subtle scrollbars for drawers and modals */
     aside::-webkit-scrollbar,
-    #leaderboardModal::-webkit-scrollbar {
+    #leaderboardModal::-webkit-scrollbar,
+    #storeModal::-webkit-scrollbar {
       width: 6px;
     }
     aside::-webkit-scrollbar-track,
-    #leaderboardModal::-webkit-scrollbar-track {
+    #leaderboardModal::-webkit-scrollbar-track,
+    #storeModal::-webkit-scrollbar-track {
       background: rgba(15, 23, 42, 0.5);
     }
     aside::-webkit-scrollbar-thumb,
-    #leaderboardModal::-webkit-scrollbar-thumb {
+    #leaderboardModal::-webkit-scrollbar-thumb,
+    #storeModal::-webkit-scrollbar-thumb {
       background: rgba(255, 209, 102, 0.35);
       border-radius: 999px;
     }
@@ -351,7 +334,6 @@
       transform: scale(0.96);
     }
 
-    /* Floating reward popups */
     #fxLayer {
       position: fixed;
       inset: 0;
@@ -376,7 +358,6 @@
       animation: floatRewardUp 1.25s var(--ease-spring) forwards;
     }
 
-    /* Toast notification */
     #toastBanner {
       position: fixed;
       bottom: 24px;
@@ -398,7 +379,6 @@
       animation: toastSlideUp 0.25s var(--ease-spring);
     }
 
-    /* Side Drawer Menu (Music, Leaderboard, Google Sign-In, Codes) */
     #sideMenuBackdrop {
       position: fixed;
       inset: 0;
@@ -466,6 +446,43 @@
       font-weight: 800;
     }
 
+    /* Small Wallet & Store section inside Menu */
+    .wallet-mini-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(255, 209, 102, 0.25);
+    }
+
+    .wallet-mini-label {
+      font-size: 12px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .wallet-mini-amount {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wallet-mini-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .store-mini-btn {
+      padding: 8px 12px;
+      font-size: 12.5px;
+      width: 100%;
+    }
+
     .code-row {
       display: flex;
       gap: 8px;
@@ -526,7 +543,6 @@
       min-height: 16px;
     }
 
-    /* Touch controls for Mobile */
     #mobileControls {
       position: fixed;
       bottom: 18px;
@@ -570,7 +586,6 @@
       transform: scale(0.92);
     }
 
-    /* Game Over modal */
     #gameOver {
       position: fixed;
       top: 50%;
@@ -711,8 +726,8 @@
       font-weight: 600;
     }
 
-    /* Leaderboard Modal */
-    #leaderboardModal {
+    #leaderboardModal,
+    #storeModal {
       position: fixed;
       top: 50%;
       left: 50%;
@@ -732,11 +747,36 @@
       animation: modalPopIn 0.25s var(--ease-spring);
     }
 
-    #leaderboardModal h3 {
+    #leaderboardModal h3,
+    #storeModal h3 {
       margin: 0;
       color: var(--gold);
       font-size: 20px;
       font-weight: 800;
+    }
+
+    .store-banner {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .store-balance-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid rgba(255, 209, 102, 0.3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
     }
 
     #leaderboardModal table {
@@ -799,14 +839,11 @@
   </style>
 </head>
 <body>
-  <!-- Background MP3 playlist inside the "jeux" folder -->
   <audio id="bgMusic" preload="auto"></audio>
 
-  <!-- Visual FX & Toast layers -->
   <div id="fxLayer"></div>
   <div id="toastBanner" role="status" aria-live="polite"></div>
 
-  <!-- Start menu: Choose PC or Mobile -->
   <div id="startMenu">
     <h1>3D Rail Runner - CR7</h1>
     <p>How do you want to play?</p>
@@ -824,7 +861,6 @@
     </div>
   </div>
 
-  <!-- In-Game UI -->
   <div id="ui">
     <div class="hud-row"><span class="hud-label">🪙 Coins:</span> <b class="hud-value" id="coins">0</b></div>
     <div class="hud-row"><span class="hud-label">⭐ Score:</span> <b class="hud-value gold-text" id="score">0.00</b></div>
@@ -835,12 +871,21 @@
     <button class="top-btn" onclick="openSideMenu()">☰ Menu</button>
   </div>
 
-  <!-- Side Drawer Menu -->
   <div id="sideMenuBackdrop" onclick="closeSideMenu()"></div>
   <aside id="sideMenuPanel">
     <div class="side-menu-header">
       <h3>☰ Menu</h3>
       <button class="action-btn secondary" type="button" style="padding: 6px 12px;" onclick="closeSideMenu()">✕</button>
+    </div>
+
+    <div class="side-section">
+      <div class="side-section-title">Signed-In Coins & Store</div>
+      <div class="wallet-mini-card">
+        <span class="wallet-mini-label">🪙 Total Collected</span>
+        <span class="wallet-mini-amount" id="menuSignedInCoins">Locked (Sign In)</span>
+      </div>
+      <div class="wallet-mini-sub" id="menuWalletNote">Sign in with Google to track all your collected coins.</div>
+      <button class="action-btn gold store-mini-btn" type="button" onclick="closeSideMenu(); openStoreModal();">🛍️ Store</button>
     </div>
 
     <div class="side-section">
@@ -911,6 +956,20 @@
     </div>
   </div>
 
+  <div id="storeModal">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3>🛍️ Store</h3>
+      <button class="action-btn secondary" type="button" onclick="closeStoreModal()">Close</button>
+    </div>
+    <div class="store-balance-box">
+      <span>🪙 Your Signed-In Coins:</span>
+      <span style="color: var(--gold);" id="storeCoinsValue">Locked (Sign In)</span>
+    </div>
+    <div class="store-banner">
+      🚧 <strong>Coming Soon:</strong> The Store page is planned for a future update where you can spend your saved Google account coins on skins, effects, and boosts.
+    </div>
+  </div>
+
   <div id="leaderboardModal">
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <h3>🏆 Global Leaderboard</h3>
@@ -943,6 +1002,13 @@
     const SUPABASE_URL = 'https://lurndwnfzjvgoaqnbemw.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_yu0Tri-BOIonrglbw66_Xw_DzqClzYK';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const CACHE_BUSTER = '?=2';
+
+    function getCleanAppUrlWithVersion() {
+      const baseUrl = window.location.origin + window.location.pathname;
+      return `${baseUrl}${CACHE_BUSTER}`;
+    }
 
     let currentUser = null;
     let savedWalletCoins = 0;
@@ -1025,6 +1091,24 @@
       return String(raw).trim().slice(0, 20);
     }
 
+    function syncMenuAndStoreCoinDisplays() {
+      const menuCoinsEl = document.getElementById('menuSignedInCoins');
+      const menuNoteEl = document.getElementById('menuWalletNote');
+      const storeCoinsEl = document.getElementById('storeCoinsValue');
+
+      if (currentUser) {
+        const total = Math.max(Number(savedWalletCoins) || 0, Number(coinsCount) || 0);
+        const formatted = `${total.toLocaleString()} 🪙`;
+        if (menuCoinsEl) menuCoinsEl.textContent = formatted;
+        if (menuNoteEl) menuNoteEl.textContent = 'Synced with your signed-in Google account.';
+        if (storeCoinsEl) storeCoinsEl.textContent = formatted;
+      } else {
+        if (menuCoinsEl) menuCoinsEl.textContent = 'Sign In Required';
+        if (menuNoteEl) menuNoteEl.textContent = 'Sign in with Google to view and save your total coins.';
+        if (storeCoinsEl) storeCoinsEl.textContent = 'Sign In Required';
+      }
+    }
+
     function renderCoinsHud() {
       const coinsEl = document.getElementById('coins');
       if (coinsEl) {
@@ -1034,11 +1118,13 @@
         document.getElementById('finalStats').innerText =
           `Coins: ${Number(coinsCount || 0).toLocaleString()} 🪙 | Score: ${Number(lastFinalScore || 0).toFixed(2)} ⭐`;
       }
+      syncMenuAndStoreCoinDisplays();
     }
 
     async function loadUserWalletCoins(user) {
       if (!user) {
         savedWalletCoins = 0;
+        syncMenuAndStoreCoinDisplays();
         return 0;
       }
 
@@ -1050,6 +1136,7 @@
 
       if (error) {
         console.error('Wallet load error:', error);
+        syncMenuAndStoreCoinDisplays();
         return savedWalletCoins;
       }
 
@@ -1060,6 +1147,7 @@
       } else {
         savedWalletCoins = Number(coinsCount) || 0;
         await persistUserWalletCoins(savedWalletCoins);
+        syncMenuAndStoreCoinDisplays();
       }
 
       return savedWalletCoins;
@@ -1069,6 +1157,7 @@
       if (!currentUser) return;
       const safeCoins = Math.max(0, Math.floor(Number(amount) || 0));
       savedWalletCoins = safeCoins;
+      syncMenuAndStoreCoinDisplays();
 
       const { error } = await supabaseClient
         .from('player_wallets')
@@ -1086,13 +1175,28 @@
     function scheduleWalletSync() {
       if (!currentUser) return;
       savedWalletCoins = Math.max(savedWalletCoins, Number(coinsCount) || 0);
+      syncMenuAndStoreCoinDisplays();
       if (walletSyncTimer) clearTimeout(walletSyncTimer);
       walletSyncTimer = setTimeout(() => {
         persistUserWalletCoins(coinsCount);
       }, 350);
     }
 
+    function openStoreModal() {
+      closeSideMenu();
+      closeLeaderboardModal();
+      syncMenuAndStoreCoinDisplays();
+      document.getElementById('storeModal').style.display = 'block';
+    }
+
+    function closeStoreModal() {
+      document.getElementById('storeModal').style.display = 'none';
+    }
+
     function openSideMenu() {
+      closeStoreModal();
+      closeLeaderboardModal();
+      syncMenuAndStoreCoinDisplays();
       document.getElementById('sideMenuBackdrop').style.display = 'block';
       document.getElementById('sideMenuPanel').style.display = 'flex';
       setTimeout(() => {
@@ -1242,6 +1346,7 @@
         sideAuthNote.textContent = 'Sign in with your Google email to save scores and coins.';
       }
 
+      syncMenuAndStoreCoinDisplays();
       syncSaveScoreAccessUI();
     }
 
@@ -1255,7 +1360,7 @@
       const { error } = await supabaseClient.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: window.location.origin + window.location.pathname
+          redirectTo: getCleanAppUrlWithVersion()
         }
       });
       if (error) {
@@ -1343,6 +1448,7 @@
     }
 
     async function openLeaderboardModal() {
+      closeStoreModal();
       const modal = document.getElementById('leaderboardModal');
       const tbody = document.getElementById('leaderboardTableBody');
       const statusEl = document.getElementById('leaderboardStatus');
@@ -1419,7 +1525,11 @@
     }
 
     const bgMusic = document.getElementById('bgMusic');
-    const musicTracks = ["music.mp3", "music2.mp3", "music3.mp3"];
+    const musicTracks = [
+      `music.mp3${CACHE_BUSTER}`,
+      `music2.mp3${CACHE_BUSTER}`,
+      `music3.mp3${CACHE_BUSTER}`
+    ];
     let lastTrackIndex = -1;
     let musicMuted = false;
 
@@ -1481,7 +1591,7 @@
       }
     }
 
-    let playMode = null; // 'pc' or 'mobile'
+    let playMode = null;
 
     const scene = new THREE.Scene();
     const skyDayColor = new THREE.Color(0x90e0ef);
@@ -1508,7 +1618,6 @@
 
     const LANES = [-2.5, 0, 2.5];
 
-    // Solid ground surface so the runner runs on land
     const groundMat = new THREE.MeshStandardMaterial({
       color: 0x3b7a3e,
       roughness: 0.85,
@@ -1523,7 +1632,6 @@
     ground.receiveShadow = true;
     scene.add(ground);
 
-    // Side curbs / road shoulders
     const curbMat = new THREE.MeshStandardMaterial({ color: 0x6e3946, roughness: 0.7 });
     const leftShoulder = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.2, 220), curbMat);
     leftShoulder.position.set(-4.3, -0.1, -90);
@@ -1534,7 +1642,6 @@
     rightShoulder.receiveShadow = true;
     scene.add(leftShoulder, rightShoulder);
 
-    // Three lanes with train rails & wooden sleepers
     const trackBaseMat = new THREE.MeshStandardMaterial({ color: 0x455a64, roughness: 0.85 });
     const railMetalMat = new THREE.MeshStandardMaterial({ color: 0xb0bec5, roughness: 0.35, metalness: 0.7 });
     const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x5d4037, roughness: 0.9 });
@@ -1585,7 +1692,6 @@
       return tex;
     }
 
-    // Detailed 3D CR7 runner character
     const player = new THREE.Group();
     const cr7Body = new THREE.Group();
     player.add(cr7Body);
@@ -1676,7 +1782,6 @@
     const leftLeg = makeLeg(-0.24);
     const rightLeg = makeLeg(0.24);
 
-    // Side scenery props (lamp posts, small trees, road bollards)
     function createLampPost() {
       const lamp = new THREE.Group();
       const poleMat = new THREE.MeshStandardMaterial({ color: 0x37474f, roughness: 0.5, metalness: 0.6 });
@@ -1756,7 +1861,6 @@
       }
     }
 
-    // Shorter train obstacle (length 4.6 instead of 8.4)
     function createTrainObstacle() {
       const train = new THREE.Group();
       const bodyMat = new THREE.MeshStandardMaterial({ color: 0xd90429, roughness: 0.4 });
@@ -1789,7 +1893,6 @@
       return train;
     }
 
-    // Car obstacle
     function createCarObstacle() {
       const car = new THREE.Group();
       const carColors = [0x00695c, 0x2a9d8f, 0x3a86ff, 0xfb8500];
@@ -1840,7 +1943,6 @@
       return car;
     }
 
-    // Broken wooden planks obstacle
     function createLowBrokenWood() {
       const woodGroup = new THREE.Group();
       const plankMat1 = new THREE.MeshStandardMaterial({ color: 0x8d5e63, roughness: 0.85 });
@@ -1870,7 +1972,6 @@
       return woodGroup;
     }
 
-    // Red bird obstacle (slide underneath)
     function createRedBird() {
       const birdGroup = new THREE.Group();
       const redBirdMat = new THREE.MeshStandardMaterial({ color: 0xe53935, roughness: 0.5 });
@@ -1981,6 +2082,7 @@
       document.getElementById('topActions').style.display = 'flex';
       closeSideMenu();
       closeLeaderboardModal();
+      closeStoreModal();
 
       if (mode === 'pc') {
         document.getElementById('mobileControls').style.display = 'none';
@@ -1996,6 +2098,7 @@
     function backToDeviceMenu() {
       closeSideMenu();
       closeLeaderboardModal();
+      closeStoreModal();
       stopMp3Music();
       playMode = null;
       gameStarted = false;
@@ -2084,7 +2187,6 @@
         scene.add(mesh);
         obstacles.push({ mesh, type });
 
-        // Every 7th car spawns a train in another lane
         if (type === 'car' && carSpawnCount % 7 === 0 && !spawnedTrainThisRow) {
           const extraLaneIdx = lanesOrder.find(idx => idx !== laneIdx && (obstacleCount === 1 || idx !== lanesOrder[1]));
           if (extraLaneIdx !== undefined) {
@@ -2115,7 +2217,6 @@
       }
     }
 
-    // Submit code on Enter key inside code input
     document.getElementById('secretCodeInput').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
@@ -2123,7 +2224,6 @@
       }
     });
 
-    // Save score on Enter key inside nickname input
     document.getElementById('playerPseudoInput').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
@@ -2131,9 +2231,9 @@
       }
     });
 
-    // Keyboard controls (PC: Arrow keys only)
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        closeStoreModal();
         closeLeaderboardModal();
         closeSideMenu();
         return;
@@ -2158,7 +2258,6 @@
       }
     });
 
-    // Touch button controls (Mobile)
     function bindTouchButton(id, action) {
       const btn = document.getElementById(id);
       btn.addEventListener('touchstart', (e) => {
@@ -2188,7 +2287,6 @@
     bindTouchButton('btnUp', triggerJump);
     bindTouchButton('btnDown', triggerSlide);
 
-    // Swipe gesture controls (Mobile)
     let touchStartX = 0;
     let touchStartY = 0;
     let swipedThisTouch = false;
