@@ -6,20 +6,130 @@
   <title>3D Rail Runner - CR7</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    :root {
+      --bg-dark: rgba(10, 16, 32, 0.86);
+      --bg-darker: rgba(6, 11, 24, 0.94);
+      --panel-dark: rgba(12, 19, 38, 0.96);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-border-strong: rgba(255, 255, 255, 0.28);
+      --gold: #ffd166;
+      --gold-deep: #f59e0b;
+      --cyan: #38bdf8;
+      --accent: #00b0ff;
+      --accent-dark: #0284c7;
+      --danger: #ef4444;
+      --danger-dark: #b91c1c;
+      --success: #4ade80;
+      --success-dark: #16a34a;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.35);
+      --radius-xl: 22px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes pulseGlowGold {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(255, 209, 102, 0.42), 0 10px 25px rgba(0, 0, 0, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 24px 4px rgba(255, 209, 102, 0.28), 0 12px 28px rgba(0, 0, 0, 0.42);
+      }
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-140%) skewX(-20deg); }
+      100% { transform: translateX(260%) skewX(-20deg); }
+    }
+
+    @keyframes modalPopIn {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -46%) scale(0.94);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+
+    @keyframes toastSlideUp {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 16px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+      }
+    }
+
+    @keyframes floatRewardUp {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 8px) scale(0.85);
+      }
+      20% {
+        opacity: 1;
+        transform: translate(-50%, -6px) scale(1.06);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -56px) scale(0.98);
+      }
+    }
+
+    @keyframes borderPulse {
+      0%, 100% { border-color: rgba(255, 209, 102, 0.45); }
+      50% { border-color: rgba(56, 189, 248, 0.65); }
+    }
+
+    @keyframes subtleSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
+
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      font-family: Arial, sans-serif;
-      background: #242424;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #182032;
+      color: var(--text-main);
       touch-action: none;
       user-select: none;
+    }
+
+    /* Custom subtle scrollbars for drawers and modals */
+    aside::-webkit-scrollbar,
+    #leaderboardModal::-webkit-scrollbar {
+      width: 6px;
+    }
+    aside::-webkit-scrollbar-track,
+    #leaderboardModal::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    aside::-webkit-scrollbar-thumb,
+    #leaderboardModal::-webkit-scrollbar-thumb {
+      background: rgba(255, 209, 102, 0.35);
+      border-radius: 999px;
     }
 
     /* Start menu: Choose PC or Mobile */
@@ -27,56 +137,127 @@
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: linear-gradient(160deg, #1d3557 0%, #457b9d 55%, #a8dadc 100%);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.22), transparent 42%),
+        radial-gradient(circle at 82% 22%, rgba(255, 209, 102, 0.2), transparent 45%),
+        radial-gradient(circle at top, #2a4d7a 0%, #16263d 55%, #0b1322 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       color: white;
       text-align: center;
-      padding: 20px;
+      padding: 24px;
+      transition: opacity 0.35s var(--ease-smooth), transform 0.35s var(--ease-smooth);
     }
+
+    #startMenu::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 44px 44px;
+      pointer-events: none;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 88%);
+    }
+
     #startMenu h1 {
-      font-size: clamp(28px, 6vw, 48px);
+      position: relative;
+      font-size: clamp(30px, 6.5vw, 54px);
       margin: 0 0 10px;
-      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      letter-spacing: 0.8px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 0%, #ffd166 55%, #7dd3fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.45));
+      animation: floatSlow 3.6s var(--ease-smooth) infinite;
     }
+
     #startMenu p {
+      position: relative;
       font-size: clamp(16px, 3.5vw, 20px);
-      color: #f1faee;
-      margin: 0 0 22px;
+      color: #cbd5e1;
+      margin: 0 0 28px;
+      max-width: 520px;
     }
+
     .mode-buttons {
+      position: relative;
       display: flex;
-      gap: 22px;
+      gap: 24px;
       flex-wrap: wrap;
       justify-content: center;
     }
+
     .mode-card {
-      width: 210px;
-      padding: 26px 20px;
-      border-radius: 20px;
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      background: rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(8px);
+      position: relative;
+      overflow: hidden;
+      width: 220px;
+      padding: 28px 22px;
+      border-radius: var(--radius-xl);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+      backdrop-filter: blur(14px);
       color: white;
       cursor: pointer;
-      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      box-shadow: var(--shadow-md);
+      transition:
+        transform 0.24s var(--ease-spring),
+        background 0.24s var(--ease-smooth),
+        border-color 0.24s var(--ease-smooth),
+        box-shadow 0.24s var(--ease-smooth);
     }
+
+    .mode-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 48%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      transform: translateX(-140%) skewX(-20deg);
+      pointer-events: none;
+    }
+
+    .mode-card:hover::after {
+      animation: shimmerSweep 0.75s var(--ease-smooth);
+    }
+
     .mode-card:hover, .mode-card.active {
-      transform: translateY(-5px) scale(1.03);
-      background: rgba(255, 255, 255, 0.24);
-      border-color: #ffd166;
+      transform: translateY(-7px) scale(1.03);
+      background: linear-gradient(145deg, rgba(255, 209, 102, 0.24), rgba(56, 189, 248, 0.14));
+      border-color: var(--gold);
+      box-shadow: 0 18px 38px rgba(255, 209, 102, 0.24);
     }
+
+    .mode-card:active {
+      transform: translateY(-2px) scale(0.98);
+    }
+
     .mode-icon {
-      font-size: 48px;
+      font-size: 50px;
       display: block;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.3));
     }
+
     .mode-title {
       font-size: 22px;
-      font-weight: bold;
+      font-weight: 800;
       display: block;
+      letter-spacing: 0.4px;
+    }
+
+    .mode-subtitle {
+      display: block;
+      margin-top: 6px;
+      font-size: 12px;
+      color: #cbd5e1;
+      opacity: 0.9;
     }
 
     /* HUD / UI */
@@ -86,14 +267,50 @@
       left: 12px;
       z-index: 10;
       color: white;
-      background: rgba(15, 23, 42, 0.78);
-      padding: 10px 15px;
-      border-radius: 12px;
+      background: var(--bg-dark);
+      backdrop-filter: blur(12px);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
       font-size: 15px;
-      line-height: 1.65;
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      line-height: 1.72;
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-md);
       display: none;
+      min-width: 176px;
+      transition:
+        transform 0.22s var(--ease-spring),
+        box-shadow 0.22s var(--ease-smooth),
+        border-color 0.22s var(--ease-smooth);
     }
+
+    #ui.stat-pop {
+      transform: scale(1.05);
+      border-color: var(--gold);
+      box-shadow: 0 0 26px rgba(255, 209, 102, 0.5);
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hud-label {
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .hud-value {
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-value.gold-text {
+      color: var(--gold);
+    }
+
     .top-actions {
       position: fixed;
       top: 12px;
@@ -104,15 +321,81 @@
       flex-wrap: wrap;
       align-items: center;
     }
+
     .top-btn {
-      padding: 10px 14px;
+      position: relative;
+      overflow: hidden;
+      padding: 10px 16px;
       font-size: 14px;
-      font-weight: bold;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(15, 23, 42, 0.85);
+      font-weight: 700;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border-strong);
+      background: var(--bg-dark);
+      backdrop-filter: blur(12px);
       color: white;
       cursor: pointer;
+      box-shadow: var(--shadow-md);
+      transition:
+        transform 0.18s var(--ease-spring),
+        background 0.18s var(--ease-smooth),
+        border-color 0.18s var(--ease-smooth);
+    }
+
+    .top-btn:hover {
+      background: rgba(30, 41, 59, 0.95);
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .top-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Floating reward popups */
+    #fxLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .reward-popup {
+      position: fixed;
+      top: 24%;
+      left: 50%;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.3px;
+      color: #0f172a;
+      background: linear-gradient(135deg, #ffd166, #fbbf24);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 10px 26px rgba(255, 209, 102, 0.45);
+      animation: floatRewardUp 1.25s var(--ease-spring) forwards;
+    }
+
+    /* Toast notification */
+    #toastBanner {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 0);
+      z-index: 80;
+      padding: 11px 18px;
+      border-radius: 14px;
+      background: var(--bg-darker);
+      border: 1px solid rgba(255, 209, 102, 0.55);
+      color: #f8fafc;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(12px);
+      display: none;
+      max-width: min(92vw, 420px);
+      text-align: center;
+      animation: toastSlideUp 0.25s var(--ease-spring);
     }
 
     /* Side Drawer Menu (Music, Leaderboard, Google Sign-In, Codes) */
@@ -120,26 +403,30 @@
       position: fixed;
       inset: 0;
       z-index: 34;
-      background: rgba(2, 6, 23, 0.45);
+      background: rgba(2, 6, 23, 0.58);
+      backdrop-filter: blur(3px);
       display: none;
+      transition: opacity 0.25s var(--ease-smooth);
     }
+
     #sideMenuPanel {
       position: fixed;
       top: 0;
       right: 0;
       bottom: 0;
       z-index: 35;
-      width: min(88vw, 320px);
-      background: rgba(15, 23, 42, 0.98);
-      border-left: 2px solid #ffd166;
+      width: min(88vw, 332px);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.99) 0%, rgba(9, 14, 28, 0.99) 100%);
+      border-left: 2px solid var(--gold);
       color: white;
       padding: 20px 18px;
       display: none;
       flex-direction: column;
-      gap: 12px;
+      gap: 13px;
       overflow-y: auto;
-      box-shadow: -8px 0 28px rgba(0, 0, 0, 0.5);
+      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.65);
     }
+
     .side-menu-header {
       display: flex;
       justify-content: space-between;
@@ -147,69 +434,95 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
       padding-bottom: 12px;
     }
+
     .side-menu-header h3 {
       margin: 0;
-      color: #ffd166;
+      color: var(--gold);
       font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
     }
+
     .side-section {
-      background: rgba(255, 255, 255, 0.05);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
       border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: var(--radius-md);
+      padding: 13px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      transition: border-color 0.2s var(--ease-smooth);
     }
+
+    .side-section:hover {
+      border-color: rgba(255, 209, 102, 0.32);
+    }
+
     .side-section-title {
-      font-size: 12px;
+      font-size: 11.5px;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: #94a3b8;
-      font-weight: bold;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      font-weight: 800;
     }
+
     .code-row {
       display: flex;
       gap: 8px;
     }
+
     .code-row input {
       flex: 1;
       min-width: 0;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(2, 6, 23, 0.9);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(2, 6, 23, 0.92);
       color: white;
       font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.18s var(--ease-smooth), box-shadow 0.18s var(--ease-smooth);
     }
+
+    .code-row input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.2);
+    }
+
     .code-feedback {
-      font-size: 12px;
+      font-size: 12.5px;
       min-height: 16px;
-      color: #38bdf8;
-      line-height: 1.35;
+      color: var(--cyan);
+      line-height: 1.4;
+      font-weight: 600;
     }
+
     .auth-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 10px;
+      padding: 7px 11px;
       border-radius: 999px;
       background: rgba(30, 41, 59, 0.95);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 209, 102, 0.35);
       color: #f8fafc;
       font-size: 13px;
-      font-weight: bold;
+      font-weight: 700;
     }
+
     .auth-pill img {
       width: 22px;
       height: 22px;
       border-radius: 50%;
       object-fit: cover;
+      border: 1px solid var(--gold);
     }
+
     .side-auth-note {
       font-size: 12px;
       color: #fef08a;
-      line-height: 1.4;
+      line-height: 1.45;
       min-height: 16px;
     }
 
@@ -226,28 +539,35 @@
       align-items: flex-end;
       pointer-events: none;
     }
+
     .touch-group {
       display: flex;
       gap: 12px;
       pointer-events: auto;
     }
+
     .touch-btn {
-      width: 64px;
-      height: 64px;
+      width: 66px;
+      height: 66px;
       border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.45);
-      background: rgba(15, 23, 42, 0.62);
+      border: 2px solid rgba(255, 255, 255, 0.42);
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.78), rgba(30, 41, 59, 0.58));
       color: white;
       font-size: 26px;
       font-weight: bold;
       display: flex;
       align-items: center;
       justify-content: center;
-      backdrop-filter: blur(4px);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s var(--ease-spring), background 0.12s var(--ease-smooth), border-color 0.12s var(--ease-smooth);
     }
-    .touch-btn:active {
-      background: rgba(255, 209, 102, 0.65);
-      transform: scale(0.93);
+
+    .touch-btn:active, .touch-btn.pressed {
+      background: rgba(255, 209, 102, 0.72);
+      border-color: var(--gold);
+      color: #0f172a;
+      transform: scale(0.92);
     }
 
     /* Game Over modal */
@@ -257,56 +577,91 @@
       left: 50%;
       transform: translate(-50%, -50%);
       z-index: 30;
-      width: min(90vw, 410px);
-      background: rgba(15, 23, 42, 0.96);
+      width: min(90vw, 420px);
+      background: linear-gradient(170deg, rgba(15, 23, 42, 0.98), rgba(8, 13, 26, 0.98));
       color: white;
-      padding: 26px 24px;
-      border-radius: 18px;
+      padding: 28px 24px;
+      border-radius: var(--radius-lg);
       text-align: center;
       display: none;
-      border: 2px solid #ffd166;
+      border: 2px solid var(--gold);
+      box-shadow: var(--shadow-lg);
+      animation: modalPopIn 0.28s var(--ease-spring);
     }
+
     #gameOver h2 {
       margin: 0 0 10px;
-      color: #ff5252;
-      font-size: 28px;
+      color: #ff6b6b;
+      font-size: 29px;
+      font-weight: 800;
+      text-shadow: 0 4px 16px rgba(239, 68, 68, 0.35);
     }
+
     #gameOver p {
       font-size: 16px;
       margin: 8px 0;
+      font-weight: 700;
+      color: #f1f5f9;
     }
+
     .go-actions {
       display: flex;
       gap: 10px;
       justify-content: center;
-      margin-top: 16px;
+      margin-top: 18px;
       flex-wrap: wrap;
     }
+
     .action-btn {
+      position: relative;
+      overflow: hidden;
       padding: 11px 16px;
       font-size: 14px;
-      font-weight: bold;
+      font-weight: 700;
       border: none;
-      border-radius: 10px;
-      background: #00b0ff;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
       color: white;
       cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 176, 255, 0.25);
+      transition:
+        transform 0.16s var(--ease-spring),
+        filter 0.16s var(--ease-smooth),
+        box-shadow 0.16s var(--ease-smooth);
     }
+
+    .action-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .action-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
     .action-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+      box-shadow: none;
     }
+
     .action-btn.secondary {
-      background: #455a64;
+      background: linear-gradient(135deg, #475569, #334155);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.35);
     }
+
     .action-btn.gold {
-      background: #ffd166;
+      background: linear-gradient(135deg, var(--gold), var(--gold-deep));
       color: #0f172a;
+      box-shadow: 0 6px 18px rgba(255, 209, 102, 0.32);
     }
+
     .action-btn.danger {
-      background: #dc2626;
+      background: linear-gradient(135deg, var(--danger), var(--danger-dark));
       color: #ffffff;
+      box-shadow: 0 6px 16px rgba(239, 68, 68, 0.3);
     }
+
     .lb-save-row {
       display: flex;
       gap: 8px;
@@ -314,34 +669,46 @@
       justify-content: center;
       flex-wrap: wrap;
     }
+
     .lb-save-row input {
       flex: 1;
-      min-width: 140px;
-      padding: 9px 12px;
-      border-radius: 10px;
+      min-width: 145px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
       border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(2, 6, 23, 0.85);
+      background: rgba(2, 6, 23, 0.9);
       color: white;
       font-size: 14px;
+      font-weight: 600;
+      outline: none;
     }
+
+    .lb-save-row input:focus {
+      border-color: var(--cyan);
+    }
+
     .lb-save-row input:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }
+
     .locked-auth-box {
       margin-top: 12px;
-      padding: 12px;
+      padding: 13px;
       border-radius: 12px;
       background: rgba(239, 68, 68, 0.14);
       border: 1px solid rgba(248, 113, 113, 0.45);
       font-size: 13px;
       color: #fecaca;
+      line-height: 1.45;
     }
+
     .lb-status {
-      margin-top: 8px;
+      margin-top: 9px;
       font-size: 13px;
-      color: #38bdf8;
+      color: var(--cyan);
       min-height: 18px;
+      font-weight: 600;
     }
 
     /* Leaderboard Modal */
@@ -351,48 +718,93 @@
       left: 50%;
       transform: translate(-50%, -50%);
       z-index: 60;
-      width: min(92vw, 480px);
-      background: rgba(15, 23, 42, 0.98);
+      width: min(92vw, 490px);
+      max-height: 86vh;
+      overflow-y: auto;
+      background: linear-gradient(175deg, rgba(15, 23, 42, 0.99), rgba(8, 13, 26, 0.99));
       color: white;
-      padding: 22px;
-      border-radius: 18px;
-      border: 2px solid #ffd166;
+      padding: 24px 22px;
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--gold);
+      box-shadow: var(--shadow-lg);
       display: none;
       text-align: left;
+      animation: modalPopIn 0.25s var(--ease-spring);
     }
+
     #leaderboardModal h3 {
       margin: 0;
-      color: #ffd166;
+      color: var(--gold);
       font-size: 20px;
+      font-weight: 800;
     }
+
     #leaderboardModal table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 12px;
+      margin-top: 14px;
       font-size: 14px;
     }
+
     #leaderboardModal th,
     #leaderboardModal td {
-      padding: 8px 6px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 9px 7px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.11);
     }
+
+    #leaderboardModal tbody tr {
+      transition: background 0.15s var(--ease-smooth);
+    }
+
+    #leaderboardModal tbody tr:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    #leaderboardModal tbody tr:first-child td {
+      color: var(--gold);
+    }
+
     #leaderboardModal th {
-      color: #94a3b8;
+      color: var(--text-muted);
       font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      text-align: left;
     }
+
     .lb-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 14px;
+      margin-top: 15px;
       gap: 10px;
       flex-wrap: wrap;
+    }
+
+    @media (max-width: 520px) {
+      .touch-btn {
+        width: 58px;
+        height: 58px;
+        font-size: 22px;
+      }
+      #ui {
+        font-size: 13.5px;
+        padding: 9px 12px;
+      }
+      .top-btn {
+        padding: 9px 12px;
+        font-size: 13px;
+      }
     }
   </style>
 </head>
 <body>
   <!-- Background MP3 playlist inside the "jeux" folder -->
   <audio id="bgMusic" preload="auto"></audio>
+
+  <!-- Visual FX & Toast layers -->
+  <div id="fxLayer"></div>
+  <div id="toastBanner" role="status" aria-live="polite"></div>
 
   <!-- Start menu: Choose PC or Mobile -->
   <div id="startMenu">
@@ -402,19 +814,21 @@
       <button class="mode-card" onclick="selectMode('pc')">
         <span class="mode-icon">💻</span>
         <span class="mode-title">PC</span>
+        <span class="mode-subtitle">Arrow Keys Control</span>
       </button>
       <button class="mode-card" onclick="selectMode('mobile')">
         <span class="mode-icon">📱</span>
         <span class="mode-title">Mobile</span>
+        <span class="mode-subtitle">Buttons & Swipe</span>
       </button>
     </div>
   </div>
 
   <!-- In-Game UI -->
   <div id="ui">
-    <div>🪙 Coins: <b id="coins">0</b></div>
-    <div>⭐ Score: <b id="score">0.00</b></div>
-    <div id="hudUserLine" style="font-size: 12px; color: #93c5fd;">Guest (Score saving locked)</div>
+    <div class="hud-row"><span class="hud-label">🪙 Coins:</span> <b class="hud-value" id="coins">0</b></div>
+    <div class="hud-row"><span class="hud-label">⭐ Score:</span> <b class="hud-value gold-text" id="score">0.00</b></div>
+    <div id="hudUserLine" style="font-size: 12px; color: #93c5fd; margin-top: 2px;">Guest (Score saving locked)</div>
   </div>
 
   <div class="top-actions" id="topActions">
@@ -432,7 +846,7 @@
     <div class="side-section">
       <div class="side-section-title">Codes</div>
       <div class="code-row">
-        <input id="secretCodeInput" type="text" maxlength="30" />
+        <input id="secretCodeInput" type="text" maxlength="30" autocomplete="off" />
         <button class="action-btn gold" type="button" style="padding: 9px 14px;" onclick="applySecretCode()">Apply</button>
       </div>
       <div id="codeFeedback" class="code-feedback"></div>
@@ -531,24 +945,70 @@
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentUser = null;
+    let savedWalletCoins = 0;
     let currentRunSaved = false;
     let lastFinalScore = 0;
     let bonusScore = 0;
     let usedCodesThisRun = new Set();
+    let toastTimeoutId = null;
+    let walletSyncTimer = null;
 
     // Secret / Promo codes registry (each code usable once per run)
     const SECRET_CODES = {
       isleem: {
         bonusScore: 500000,
         bonusCoins: 0,
+        badgeText: '+500,000 ⭐',
         message: 'Code applied! +500,000 score added.'
       },
       'isleem-2010': {
         bonusScore: 0,
         bonusCoins: 50000,
+        badgeText: '+50,000 🪙',
         message: 'Code applied! +50,000 coins added.'
+      },
+      '1800': {
+        bonusScore: 1000,
+        bonusCoins: 0,
+        badgeText: '+1,000 ⭐',
+        message: 'Code applied! +1,000 score added.'
       }
     };
+
+    function showToast(text, accentColor = '#ffd166') {
+      const banner = document.getElementById('toastBanner');
+      if (!banner) return;
+      banner.textContent = text;
+      banner.style.borderColor = accentColor;
+      banner.style.display = 'block';
+      banner.style.animation = 'none';
+      void banner.offsetWidth;
+      banner.style.animation = 'toastSlideUp 0.25s var(--ease-spring)';
+      if (toastTimeoutId) clearTimeout(toastTimeoutId);
+      toastTimeoutId = setTimeout(() => {
+        banner.style.display = 'none';
+      }, 2400);
+    }
+
+    function spawnRewardPopup(labelText, bgGradient = 'linear-gradient(135deg, #ffd166, #fbbf24)') {
+      const layer = document.getElementById('fxLayer');
+      if (!layer) return;
+      const el = document.createElement('div');
+      el.className = 'reward-popup';
+      el.textContent = labelText;
+      el.style.background = bgGradient;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 1300);
+    }
+
+    function pulseHudStat() {
+      const uiBox = document.getElementById('ui');
+      if (!uiBox) return;
+      uiBox.classList.remove('stat-pop');
+      void uiBox.offsetWidth;
+      uiBox.classList.add('stat-pop');
+      setTimeout(() => uiBox.classList.remove('stat-pop'), 360);
+    }
 
     function escapeHtml(text) {
       return String(text || '')
@@ -565,9 +1025,80 @@
       return String(raw).trim().slice(0, 20);
     }
 
+    function renderCoinsHud() {
+      const coinsEl = document.getElementById('coins');
+      if (coinsEl) {
+        coinsEl.innerText = Number(coinsCount || 0).toLocaleString();
+      }
+      if (gameOver) {
+        document.getElementById('finalStats').innerText =
+          `Coins: ${Number(coinsCount || 0).toLocaleString()} 🪙 | Score: ${Number(lastFinalScore || 0).toFixed(2)} ⭐`;
+      }
+    }
+
+    async function loadUserWalletCoins(user) {
+      if (!user) {
+        savedWalletCoins = 0;
+        return 0;
+      }
+
+      const { data, error } = await supabaseClient
+        .from('player_wallets')
+        .select('coins')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (error) {
+        console.error('Wallet load error:', error);
+        return savedWalletCoins;
+      }
+
+      if (data && typeof data.coins !== 'undefined') {
+        savedWalletCoins = Number(data.coins) || 0;
+        coinsCount = Math.max(Number(coinsCount) || 0, savedWalletCoins);
+        renderCoinsHud();
+      } else {
+        savedWalletCoins = Number(coinsCount) || 0;
+        await persistUserWalletCoins(savedWalletCoins);
+      }
+
+      return savedWalletCoins;
+    }
+
+    async function persistUserWalletCoins(amount) {
+      if (!currentUser) return;
+      const safeCoins = Math.max(0, Math.floor(Number(amount) || 0));
+      savedWalletCoins = safeCoins;
+
+      const { error } = await supabaseClient
+        .from('player_wallets')
+        .upsert([{
+          user_id: currentUser.id,
+          coins: safeCoins,
+          updated_at: new Date().toISOString()
+        }], { onConflict: 'user_id' });
+
+      if (error) {
+        console.error('Wallet save error:', error);
+      }
+    }
+
+    function scheduleWalletSync() {
+      if (!currentUser) return;
+      savedWalletCoins = Math.max(savedWalletCoins, Number(coinsCount) || 0);
+      if (walletSyncTimer) clearTimeout(walletSyncTimer);
+      walletSyncTimer = setTimeout(() => {
+        persistUserWalletCoins(coinsCount);
+      }, 350);
+    }
+
     function openSideMenu() {
       document.getElementById('sideMenuBackdrop').style.display = 'block';
       document.getElementById('sideMenuPanel').style.display = 'flex';
+      setTimeout(() => {
+        const codeInput = document.getElementById('secretCodeInput');
+        if (codeInput && playMode) codeInput.focus();
+      }, 40);
     }
 
     function closeSideMenu() {
@@ -583,7 +1114,7 @@
       return computeScore(elapsedSec, distance, coinsCount) + bonusScore;
     }
 
-    function applySecretCode() {
+    async function applySecretCode() {
       const input = document.getElementById('secretCodeInput');
       const feedback = document.getElementById('codeFeedback');
       if (!input || !feedback) return;
@@ -592,12 +1123,14 @@
       if (!normalized) {
         feedback.style.color = '#fbbf24';
         feedback.textContent = 'Please enter a code first.';
+        showToast('Please enter a code first.', '#fbbf24');
         return;
       }
 
       if (usedCodesThisRun.has(normalized)) {
         feedback.style.color = '#f87171';
         feedback.textContent = 'This code has already been used in this run.';
+        showToast('Code already used in this run.', '#ef4444');
         return;
       }
 
@@ -605,6 +1138,7 @@
       if (!entry) {
         feedback.style.color = '#f87171';
         feedback.textContent = 'Invalid code.';
+        showToast('Invalid code.', '#ef4444');
         return;
       }
 
@@ -612,7 +1146,10 @@
 
       if (entry.bonusCoins) {
         coinsCount += entry.bonusCoins;
-        document.getElementById('coins').innerText = coinsCount;
+        renderCoinsHud();
+        if (currentUser) {
+          await persistUserWalletCoins(coinsCount);
+        }
       }
 
       if (entry.bonusScore) {
@@ -621,13 +1158,16 @@
 
       score = getCurrentTotalScore();
       document.getElementById('score').innerText = score.toFixed(2);
+      pulseHudStat();
+      spawnRewardPopup(entry.badgeText || 'BOOST!');
+      showToast(entry.message, '#4ade80');
 
       if (gameOver) {
         const finalElapsedSec = (Date.now() - startTime) / 1000;
         const recomputed = computeScore(finalElapsedSec, distance, coinsCount) + bonusScore;
         lastFinalScore = Number(recomputed.toFixed(2));
         document.getElementById('finalStats').innerText =
-          `Coins: ${coinsCount} 🪙 | Score: ${lastFinalScore.toFixed(2)} ⭐`;
+          `Coins: ${Number(coinsCount || 0).toLocaleString()} 🪙 | Score: ${lastFinalScore.toFixed(2)} ⭐`;
       }
 
       input.value = '';
@@ -664,7 +1204,7 @@
       }
     }
 
-    function applyAuthUI(user) {
+    async function applyAuthUI(user) {
       currentUser = user || null;
       const sideAuthBadge = document.getElementById('sideAuthBadge');
       const sideAuthAvatar = document.getElementById('sideAuthAvatar');
@@ -690,14 +1230,16 @@
         sideGoogleBtn.style.display = 'none';
         sideLogoutBtn.style.display = 'inline-block';
         hudUserLine.textContent = `Account: ${displayName}`;
-        sideAuthNote.textContent = `Signed in as ${currentUser.email || displayName}`;
+        sideAuthNote.textContent = `Signed in as ${currentUser.email || displayName}. Coins are saved to your account.`;
+        await loadUserWalletCoins(currentUser);
       } else {
+        savedWalletCoins = 0;
         sideAuthBadge.style.display = 'none';
         sideAuthAvatar.style.display = 'none';
         sideGoogleBtn.style.display = 'inline-block';
         sideLogoutBtn.style.display = 'none';
         hudUserLine.textContent = 'Guest (Score saving locked)';
-        sideAuthNote.textContent = 'Sign in with your Google email to save scores to the Leaderboard.';
+        sideAuthNote.textContent = 'Sign in with your Google email to save scores and coins.';
       }
 
       syncSaveScoreAccessUI();
@@ -708,6 +1250,7 @@
       const saveStatus = document.getElementById('saveScoreStatus');
       if (sideNote) sideNote.textContent = 'Redirecting to Google sign-in...';
       if (saveStatus) saveStatus.textContent = 'Redirecting to Google sign-in...';
+      showToast('Redirecting to Google sign-in...', '#38bdf8');
 
       const { error } = await supabaseClient.auth.signInWithOAuth({
         provider: 'google',
@@ -719,23 +1262,30 @@
         console.error('Google OAuth error:', error);
         if (sideNote) sideNote.textContent = 'Google sign-in error: ' + error.message;
         if (saveStatus) saveStatus.textContent = 'Google sign-in error: ' + error.message;
+        showToast('Google sign-in failed.', '#ef4444');
       }
     }
 
     async function signOutGoogle() {
+      if (currentUser) {
+        await persistUserWalletCoins(coinsCount);
+      }
       const { error } = await supabaseClient.auth.signOut();
       if (error) {
         console.error('Sign out error:', error);
       }
-      applyAuthUI(null);
+      coinsCount = 0;
+      renderCoinsHud();
+      await applyAuthUI(null);
+      showToast('Signed out.', '#94a3b8');
     }
 
     async function initAuthSession() {
       const { data } = await supabaseClient.auth.getSession();
-      applyAuthUI(data?.session?.user || null);
+      await applyAuthUI(data?.session?.user || null);
 
-      supabaseClient.auth.onAuthStateChange((_event, session) => {
-        applyAuthUI(session?.user || null);
+      supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+        await applyAuthUI(session?.user || null);
       });
     }
 
@@ -754,6 +1304,8 @@
         statusEl.textContent = 'Score already saved for this run.';
         return;
       }
+
+      await persistUserWalletCoins(coinsCount);
 
       const pseudoInput = document.getElementById('playerPseudoInput');
       const googleName = getGooglePlayerLabel(currentUser);
@@ -780,12 +1332,14 @@
       if (error) {
         console.error('Supabase insert error:', error);
         statusEl.textContent = 'Error: ' + error.message;
+        showToast('Could not save score.', '#ef4444');
         return;
       }
 
       currentRunSaved = true;
       syncSaveScoreAccessUI();
       statusEl.textContent = 'Score saved to Leaderboard!';
+      showToast('Score saved to Leaderboard!', '#4ade80');
     }
 
     async function openLeaderboardModal() {
@@ -815,15 +1369,18 @@
         return;
       }
 
-      tbody.innerHTML = data.map((row, idx) => `
-        <tr>
-          <td>${idx + 1}</td>
-          <td>${escapeHtml(row.player_name)}</td>
-          <td><strong>${Number(row.score).toFixed(2)}</strong></td>
-          <td>${Number(row.coins || 0)}</td>
-          <td>${escapeHtml(row.mode || 'pc')}</td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = data.map((row, idx) => {
+        const medal = idx === 0 ? '🥇 ' : idx === 1 ? '🥈 ' : idx === 2 ? '🥉 ' : '';
+        return `
+          <tr>
+            <td>${medal}${idx + 1}</td>
+            <td>${escapeHtml(row.player_name)}</td>
+            <td><strong>${Number(row.score).toFixed(2)}</strong></td>
+            <td>${Number(row.coins || 0).toLocaleString()}</td>
+            <td>${escapeHtml(row.mode || 'pc')}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     async function resetLeaderboardFromZero() {
@@ -854,6 +1411,7 @@
       tbody.innerHTML = '<tr><td colspan="5">Leaderboard is at 0. No scores yet.</td></tr>';
       statusEl.style.color = '#4ade80';
       statusEl.textContent = 'Leaderboard reset to 0.';
+      showToast('Leaderboard reset to 0.', '#4ade80');
     }
 
     function closeLeaderboardModal() {
@@ -909,8 +1467,10 @@
       if (musicMuted) {
         bgMusic.muted = true;
         bgMusic.pause();
+        showToast('Music muted.', '#94a3b8');
       } else {
         bgMusic.muted = false;
+        showToast('Music enabled.', '#4ade80');
         if (gameStarted && !gameOver) {
           if (!bgMusic.src) {
             playRandomMp3Music();
@@ -924,7 +1484,9 @@
     let playMode = null; // 'pc' or 'mobile'
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x90e0ef);
+    const skyDayColor = new THREE.Color(0x90e0ef);
+    const skyGoldenColor = new THREE.Color(0xfbbf77);
+    scene.background = skyDayColor.clone();
     scene.fog = new THREE.Fog(0x90e0ef, 28, 110);
 
     const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 160);
@@ -937,8 +1499,9 @@
     renderer.shadowMap.enabled = true;
     document.body.appendChild(renderer.domElement);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-    const dirLight = new THREE.DirectionalLight(0xfffde7, 0.95);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
+    scene.add(ambientLight);
+    const dirLight = new THREE.DirectionalLight(0xfffde7, 0.98);
     dirLight.position.set(14, 26, 16);
     dirLight.castShadow = true;
     scene.add(dirLight);
@@ -1387,6 +1950,16 @@
       return (elapsedSec * dist + 1.5 * coinsTotal) / 9;
     }
 
+    function updateDynamicSkyAtmosphere() {
+      const cycle = (Math.sin(animTime * 0.035) + 1) * 0.5;
+      const blended = skyDayColor.clone().lerp(skyGoldenColor, cycle * 0.25);
+      scene.background.copy(blended);
+      if (scene.fog) {
+        scene.fog.color.copy(blended);
+      }
+      dirLight.intensity = 0.94 + Math.sin(animTime * 0.08) * 0.05;
+    }
+
     function adjustCameraForDevice() {
       camera.aspect = window.innerWidth / window.innerHeight;
       if (camera.aspect < 1) {
@@ -1417,6 +1990,7 @@
 
       adjustCameraForDevice();
       resetGame();
+      showToast(mode === 'pc' ? 'PC Mode: Use Arrow Keys' : 'Mobile Mode: Buttons & Swipe', '#ffd166');
     }
 
     function backToDeviceMenu() {
@@ -1541,8 +2115,30 @@
       }
     }
 
+    // Submit code on Enter key inside code input
+    document.getElementById('secretCodeInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applySecretCode();
+      }
+    });
+
+    // Save score on Enter key inside nickname input
+    document.getElementById('playerPseudoInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        saveCurrentGameScore();
+      }
+    });
+
     // Keyboard controls (PC: Arrow keys only)
     window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeLeaderboardModal();
+        closeSideMenu();
+        return;
+      }
+
       if (playMode !== 'pc' || gameOver) return;
       const activeTag = document.activeElement ? document.activeElement.tagName : '';
       if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
@@ -1568,11 +2164,22 @@
       btn.addEventListener('touchstart', (e) => {
         e.preventDefault();
         e.stopPropagation();
+        btn.classList.add('pressed');
         action();
       }, { passive: false });
+      btn.addEventListener('touchend', () => {
+        btn.classList.remove('pressed');
+      });
       btn.addEventListener('mousedown', (e) => {
         e.preventDefault();
+        btn.classList.add('pressed');
         action();
+      });
+      btn.addEventListener('mouseup', () => {
+        btn.classList.remove('pressed');
+      });
+      btn.addEventListener('mouseleave', () => {
+        btn.classList.remove('pressed');
       });
     }
 
@@ -1662,12 +2269,12 @@
       carSpawnCount = 0;
       speed = 0.38;
       distance = 0;
-      coinsCount = 0;
+      coinsCount = currentUser ? savedWalletCoins : 0;
       score = 0;
       spawnTimer = 0;
       sidePropTimer = 0;
 
-      document.getElementById('coins').innerText = '0';
+      renderCoinsHud();
       document.getElementById('score').innerText = '0.00';
       document.getElementById('saveScoreStatus').textContent = '';
       document.getElementById('codeFeedback').textContent = '';
@@ -1681,6 +2288,7 @@
       requestAnimationFrame(animate);
 
       animTime += gameStarted ? speed * 0.25 : 0.04;
+      updateDynamicSkyAtmosphere();
 
       if (playMode && !gameOver) {
         player.position.x += (targetX - player.position.x) * 0.22;
@@ -1779,11 +2387,14 @@
           if (playerBox.intersectsBox(obsBox)) {
             gameOver = true;
             stopMp3Music();
+            if (currentUser) {
+              persistUserWalletCoins(coinsCount);
+            }
             const finalElapsedSec = (Date.now() - startTime) / 1000;
             const finalScore = computeScore(finalElapsedSec, distance, coinsCount) + bonusScore;
             lastFinalScore = Number(finalScore.toFixed(2));
             document.getElementById('finalStats').innerText =
-              `Coins: ${coinsCount} 🪙 | Score: ${finalScore.toFixed(2)} ⭐`;
+              `Coins: ${Number(coinsCount || 0).toLocaleString()} 🪙 | Score: ${finalScore.toFixed(2)} ⭐`;
             document.getElementById('gameOver').style.display = 'block';
             syncSaveScoreAccessUI();
           }
@@ -1803,7 +2414,8 @@
           coinBox.expandByScalar(0.15);
           if (playerBox.intersectsBox(coinBox)) {
             coinsCount++;
-            document.getElementById('coins').innerText = coinsCount;
+            renderCoinsHud();
+            scheduleWalletSync();
             scene.remove(coin);
             coins.splice(i, 1);
             continue;
