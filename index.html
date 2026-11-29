@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>3D Rail Runner - CR7</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -16,7 +17,7 @@
       height: 100%;
       overflow: hidden;
       font-family: Arial, sans-serif;
-      background: #1b263b;
+      background: #242424;
       touch-action: none;
       user-select: none;
     }
@@ -62,7 +63,7 @@
       cursor: pointer;
       transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
     }
-    .mode-card:hover, .mode-card:active {
+    .mode-card:hover, .mode-card.active {
       transform: translateY(-5px) scale(1.03);
       background: rgba(255, 255, 255, 0.24);
       border-color: #ffd166;
@@ -98,8 +99,9 @@
       top: 12px;
       right: 12px;
       z-index: 10;
-      display: none;
+      display: flex;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .top-btn {
       padding: 10px 14px;
@@ -156,7 +158,7 @@
       left: 50%;
       transform: translate(-50%, -50%);
       z-index: 30;
-      width: min(90vw, 380px);
+      width: min(90vw, 390px);
       background: rgba(15, 23, 42, 0.96);
       color: white;
       padding: 26px 24px;
@@ -179,6 +181,7 @@
       gap: 10px;
       justify-content: center;
       margin-top: 16px;
+      flex-wrap: wrap;
     }
     .action-btn {
       padding: 12px 22px;
@@ -193,16 +196,79 @@
     .action-btn.secondary {
       background: #455a64;
     }
+    .action-btn.gold {
+      background: #ffd166;
+      color: #0f172a;
+    }
+    .lb-save-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .lb-save-row input {
+      flex: 1;
+      min-width: 140px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(2, 6, 23, 0.85);
+      color: white;
+      font-size: 14px;
+    }
+    .lb-status {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #38bdf8;
+      min-height: 18px;
+    }
+
+    /* Leaderboard Modal */
+    #leaderboardModal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 40;
+      width: min(92vw, 480px);
+      background: rgba(15, 23, 42, 0.98);
+      color: white;
+      padding: 22px;
+      border-radius: 18px;
+      border: 2px solid #ffd166;
+      display: none;
+      text-align: left;
+    }
+    #leaderboardModal h3 {
+      margin: 0;
+      color: #ffd166;
+      font-size: 20px;
+    }
+    #leaderboardModal table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+    #leaderboardModal th,
+    #leaderboardModal td {
+      padding: 8px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    #leaderboardModal th {
+      color: #94a3b8;
+      font-size: 12px;
+    }
   </style>
 </head>
 <body>
-
-  <!-- Background MP3 playlist inside the 'jeux' folder -->
+  <!-- Background MP3 playlist inside the "jeux" folder -->
   <audio id="bgMusic" preload="auto"></audio>
 
   <!-- Landing Menu -->
   <div id="startMenu">
-    <h1>CR7 Rail Runner 3D</h1>
+    <h1>3D Rail Runner - CR7</h1>
     <p>How do you want to play?</p>
     <div class="mode-buttons">
       <button class="mode-card" onclick="selectMode('pc')">
@@ -214,6 +280,7 @@
         <span class="mode-title">Mobile</span>
       </button>
     </div>
+    <button class="action-btn gold" style="margin-top: 22px;" onclick="openLeaderboardModal()">🏆 Leaderboard</button>
   </div>
 
   <!-- In-Game UI -->
@@ -223,35 +290,156 @@
   </div>
 
   <div class="top-actions" id="topActions">
+    <button class="top-btn" onclick="openLeaderboardModal()">🏆 Leaderboard</button>
     <button class="top-btn" id="musicBtn" onclick="toggleMusic()">🔊 Music</button>
     <button class="top-btn" onclick="backToMenu()">☰ Menu</button>
   </div>
 
   <div id="mobileControls">
     <div class="touch-group">
-      <button class="touch-btn" id="btnLeft">⬅️</button>
-      <button class="touch-btn" id="btnRight">➡️</button>
+      <button class="touch-btn" id="btnLeft">⬅</button>
+      <button class="touch-btn" id="btnRight">➡</button>
     </div>
     <div class="touch-group">
-      <button class="touch-btn" id="btnDown">⬇️</button>
-      <button class="touch-btn" id="btnUp">⬆️</button>
+      <button class="touch-btn" id="btnDown">⬇</button>
+      <button class="touch-btn" id="btnUp">⬆</button>
     </div>
   </div>
 
   <div id="gameOver">
-    <h2>Game Over! 💥</h2>
+    <h2>Game Over! 🚩</h2>
     <p id="finalStats"></p>
+    <div class="lb-save-row">
+      <input id="playerPseudoInput" type="text" placeholder="Ton pseudo (ex: CR7)" maxlength="20" />
+      <button class="action-btn gold" type="button" onclick="saveCurrentGameScore()">Save Score</button>
+    </div>
+    <div id="saveScoreStatus" class="lb-status"></div>
     <div class="go-actions">
       <button class="action-btn" onclick="resetGame()">Play Again</button>
+      <button class="action-btn gold" type="button" onclick="openLeaderboardModal()">🏆 Leaderboard</button>
       <button class="action-btn secondary" onclick="backToMenu()">Menu</button>
     </div>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js?v=20"></script>
+  <div id="leaderboardModal">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3>🏆 Global Leaderboard</h3>
+      <button class="action-btn secondary" type="button" onclick="closeLeaderboardModal()">Close</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Player</th>
+          <th>Score</th>
+          <th>Coins</th>
+          <th>Mode</th>
+        </tr>
+      </thead>
+      <tbody id="leaderboardTableBody">
+        <tr><td colspan="5">Loading...</td></tr>
+      </tbody>
+    </table>
+    <div id="leaderboardStatus" class="lb-status"></div>
+  </div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
+    // ================= SUPABASE CONFIG =================
+    const SUPABASE_URL = 'https://lurndwnfzjvgoaqnbemw.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_yu0Tri-BOIonrglbw66_Xw_DzqClzYK';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentRunSaved = false;
+    let lastFinalScore = 0;
+
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function saveCurrentGameScore() {
+      const statusEl = document.getElementById('saveScoreStatus');
+      if (currentRunSaved) {
+        statusEl.textContent = 'Score already saved for this run.';
+        return;
+      }
+
+      const pseudoInput = document.getElementById('playerPseudoInput');
+      const playerName = (pseudoInput && pseudoInput.value.trim())
+        ? pseudoInput.value.trim().slice(0, 20)
+        : 'CR7_Fan';
+      const finalScore = Number(lastFinalScore) || Number(score) || 0;
+      const modeValue = playMode || 'pc';
+
+      statusEl.textContent = 'Saving to Leaderboard...';
+
+      const { error } = await supabaseClient
+        .from('scores')
+        .insert([{
+          player_name: playerName,
+          score: finalScore,
+          coins: coinsCount,
+          mode: modeValue
+        }]);
+
+      if (error) {
+        console.error('Supabase insert error:', error);
+        statusEl.textContent = 'Error: ' + error.message;
+        return;
+      }
+
+      currentRunSaved = true;
+      statusEl.textContent = 'Score saved to Leaderboard!';
+    }
+
+    async function openLeaderboardModal() {
+      const modal = document.getElementById('leaderboardModal');
+      const tbody = document.getElementById('leaderboardTableBody');
+      const statusEl = document.getElementById('leaderboardStatus');
+
+      modal.style.display = 'block';
+      statusEl.textContent = '';
+      tbody.innerHTML = '<tr><td colspan="5">Loading...</td></tr>';
+
+      const { data, error } = await supabaseClient
+        .from('scores')
+        .select('player_name, score, coins, mode, created_at')
+        .order('score', { ascending: false })
+        .limit(10);
+
+      if (error) {
+        console.error('Supabase select error:', error);
+        statusEl.textContent = 'Error loading scores: ' + error.message;
+        tbody.innerHTML = '<tr><td colspan="5">Could not load leaderboard.</td></tr>';
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5">No scores yet. Play a round!</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.map((row, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${escapeHtml(row.player_name)}</td>
+          <td><strong>${Number(row.score).toFixed(2)}</strong></td>
+          <td>${Number(row.coins || 0)}</td>
+          <td>${escapeHtml(row.mode || 'pc')}</td>
+        </tr>
+      `).join('');
+    }
+
+    function closeLeaderboardModal() {
+      document.getElementById('leaderboardModal').style.display = 'none';
+    }
+
     const bgMusic = document.getElementById('bgMusic');
-    const musicTracks = ['music.mp3', 'music2.mp3', 'music3.mp3'];
+    const musicTracks = ["music.mp3", "music2.mp3", "music3.mp3"];
     let lastTrackIndex = -1;
     let musicMuted = false;
 
@@ -274,7 +462,7 @@
       bgMusic.play().catch(() => {});
     }
 
-    bgMusic.addEventListener('ended', () => {
+    bgMusic.addEventListener("ended", () => {
       if (!musicMuted && gameStarted && !gameOver) {
         playRandomMp3Music();
       }
@@ -288,8 +476,8 @@
 
     function toggleMusic() {
       musicMuted = !musicMuted;
-      const btn = document.getElementById('musicBtn');
-      btn.innerText = musicMuted ? '🔇 Mute' : '🔊 Music';
+      const btn = document.getElementById("musicBtn");
+      btn.innerText = musicMuted ? "🔇 Mute" : "🔊 Music";
       if (musicMuted) {
         bgMusic.muted = true;
       } else {
@@ -320,7 +508,7 @@
     renderer.shadowMap.enabled = true;
     document.body.appendChild(renderer.domElement);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
     const dirLight = new THREE.DirectionalLight(0xfffde7, 0.95);
     dirLight.position.set(14, 26, 16);
     dirLight.castShadow = true;
@@ -330,7 +518,7 @@
 
     // Solid ground surface so the runner runs on land
     const groundMat = new THREE.MeshStandardMaterial({
-      color: 0x78909c,
+      color: 0x3b7a3e,
       roughness: 0.85,
       metalness: 0.1
     });
@@ -344,12 +532,12 @@
     scene.add(ground);
 
     // Side curbs / road shoulders
-    const curbMat = new THREE.MeshStandardMaterial({ color: 0xe63946, roughness: 0.7 });
-    const leftShoulder = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.2, 220), curbMat);
+    const curbMat = new THREE.MeshStandardMaterial({ color: 0x6e3946, roughness: 0.7 });
+    const leftShoulder = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.2, 220), curbMat);
     leftShoulder.position.set(-4.3, -0.1, -90);
     leftShoulder.receiveShadow = true;
 
-    const rightShoulder = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.2, 220), curbMat);
+    const rightShoulder = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.2, 220), curbMat);
     rightShoulder.position.set(4.3, -0.1, -90);
     rightShoulder.receiveShadow = true;
     scene.add(leftShoulder, rightShoulder);
@@ -394,7 +582,7 @@
       ctx.lineWidth = 6;
       ctx.strokeRect(10, 10, 236, 236);
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 58px Arial';
+      ctx.font = 'bold 50px Arial';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('CR7', 128, 76);
@@ -415,7 +603,7 @@
     const redMat = new THREE.MeshStandardMaterial({ color: 0xc62828, roughness: 0.55 });
     const whiteTrimMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
     const hairMat = new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.8 });
-    const shoeMat = new THREE.MeshStandardMaterial({ color: 0xff4081, roughness: 0.45 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: 0xffd400, roughness: 0.45 });
     const soleMat = new THREE.MeshStandardMaterial({ color: 0xf5f5f5, roughness: 0.7 });
     const backJerseyMat = new THREE.MeshBasicMaterial({
       map: createBackJerseyTexture(),
@@ -424,7 +612,7 @@
       polygonOffsetUnits: -1
     });
 
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.98, 1.02, 0.54), redMat);
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.02, 0.54), redMat);
     torso.position.y = 1.16;
     torso.castShadow = true;
     cr7Body.add(torso);
@@ -451,52 +639,43 @@
     hair.castShadow = true;
     headGroup.add(hair);
 
-    const hairSpike = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.14, 0.22), hairMat);
+    const hairSpike = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.14, 0.22), hairMat);
     hairSpike.position.set(0, 0.44, -0.14);
     headGroup.add(hairSpike);
 
     function makeArm(xPos) {
       const pivot = new THREE.Group();
       pivot.position.set(xPos, 1.58, 0);
-
       const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.26, 0.3), redMat);
-      sleeve.position.y = -0.11;
+      sleeve.position.y = -0.12;
       sleeve.castShadow = true;
-
       const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.05, 0.31), whiteTrimMat);
       cuff.position.y = -0.24;
-
       const arm = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.56, 0.25), skinMat);
       arm.position.y = -0.44;
       arm.castShadow = true;
-
       pivot.add(sleeve, cuff, arm);
       cr7Body.add(pivot);
       return pivot;
     }
 
-    const leftArm = makeArm(-0.66);
-    const rightArm = makeArm(0.66);
+    const leftArm = makeArm(-0.64);
+    const rightArm = makeArm(0.64);
 
     function makeLeg(xPos) {
       const pivot = new THREE.Group();
       pivot.position.set(xPos, 0.66, 0);
-
       const shortMesh = new THREE.Mesh(new THREE.BoxGeometry(0.37, 0.26, 0.42), redMat);
       shortMesh.position.y = -0.1;
       shortMesh.castShadow = true;
-
-      const sockMesh = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.44, 0.28), redMat);
-      sockMesh.position.y = -0.41;
+      const sockMesh = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.46, 0.28), redMat);
+      sockMesh.position.y = -0.42;
       sockMesh.castShadow = true;
-
-      const shoeMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 0.5), shoeMat);
+      const shoeMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.5), shoeMat);
       shoeMesh.position.set(0, -0.61, -0.08);
       shoeMesh.castShadow = true;
-
       const soleMesh = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.06, 0.52), soleMat);
       soleMesh.position.set(0, -0.67, -0.08);
-
       pivot.add(shortMesh, sockMesh, shoeMesh, soleMesh);
       cr7Body.add(pivot);
       return pivot;
@@ -520,7 +699,7 @@
       arm.position.set(0, 4.05, 0);
       lamp.add(arm);
 
-      const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.14, 0.22), bulbMat);
+      const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.16, 0.22), bulbMat);
       bulb.position.set(0, 3.95, 0);
       lamp.add(bulb);
 
@@ -553,7 +732,7 @@
     function createSideBollard() {
       const bollard = new THREE.Group();
       const baseMat = new THREE.MeshStandardMaterial({ color: 0xffb703, roughness: 0.6 });
-      const capMat = new THREE.MeshStandardMaterial({ color: 0xd62828, roughness: 0.5 });
+      const capMat = new THREE.MeshStandardMaterial({ color: 0x263238, roughness: 0.5 });
 
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 1.1, 10), baseMat);
       post.position.set(0, 0.45, 0);
@@ -588,8 +767,7 @@
     // Tall train obstacle
     function createTrainObstacle() {
       const train = new THREE.Group();
-
-      const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf9a825, roughness: 0.4 });
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0xd90429, roughness: 0.4 });
       const stripeMat = new THREE.MeshStandardMaterial({ color: 0x1565c0, roughness: 0.5 });
       const roofMat = new THREE.MeshStandardMaterial({ color: 0x37474f, roughness: 0.6 });
       const lightMat = new THREE.MeshStandardMaterial({
@@ -610,22 +788,20 @@
 
       const roof = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.22, 8.55), roofMat);
       roof.position.set(0, 2.68, 0);
-      roof.castShadow = true;
       train.add(roof);
 
-      const headLight = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.32, 0.16), lightMat);
-      headLight.position.set(0, 1.75, 4.25);
-      train.add(headLight);
+      const headlight = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.32, 0.16), lightMat);
+      headlight.position.set(0, 1.75, 4.25);
+      train.add(headlight);
 
       return train;
     }
 
-    // Car (voiture) obstacle
+    // Car obstacle
     function createCarObstacle() {
       const car = new THREE.Group();
-      const carColors = [0xe63946, 0x2a9d8f, 0x3a86ff, 0xfb8500];
+      const carColors = [0x00695c, 0x2a9d8f, 0x3a86ff, 0xfb8500];
       const chosenColor = carColors[Math.floor(Math.random() * carColors.length)];
-
       const paintMat = new THREE.MeshStandardMaterial({ color: chosenColor, roughness: 0.35, metalness: 0.25 });
       const glassMat = new THREE.MeshStandardMaterial({ color: 0x264653, roughness: 0.2, metalness: 0.5 });
       const tireMat = new THREE.MeshStandardMaterial({ color: 0x1e1e1e, roughness: 0.85 });
@@ -675,8 +851,7 @@
     // Broken wooden planks obstacle
     function createLowBrokenWood() {
       const woodGroup = new THREE.Group();
-
-      const plankMat1 = new THREE.MeshStandardMaterial({ color: 0x8d6e63, roughness: 0.85 });
+      const plankMat1 = new THREE.MeshStandardMaterial({ color: 0x8d5e63, roughness: 0.85 });
       const plankMat2 = new THREE.MeshStandardMaterial({ color: 0x6d4c41, roughness: 0.9 });
       const splinterMat = new THREE.MeshStandardMaterial({ color: 0xa1887f, roughness: 0.8 });
 
@@ -706,7 +881,6 @@
     // Red bird obstacle (slide underneath)
     function createRedBird() {
       const birdGroup = new THREE.Group();
-
       const redBirdMat = new THREE.MeshStandardMaterial({ color: 0xe53935, roughness: 0.5 });
       const beakMat = new THREE.MeshStandardMaterial({ color: 0xffb300, roughness: 0.4 });
       const eyeMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.3 });
@@ -758,7 +932,7 @@
     let velocityY = 0;
     const gravity = -0.024;
     const jumpForce = 0.33;
-    const slideDuration = 20;
+    const slideDuration = 28;
     let isGrounded = true;
     let isSliding = false;
     let slideTimer = 0;
@@ -780,7 +954,7 @@
     let sidePropTimer = 0;
 
     function computeScore(elapsedSec, dist, coinsTotal) {
-      return (elapsedSec * dist + 1.3 * coinsTotal) / 5;
+      return (elapsedSec * dist + 1.5 * coinsTotal) / 9;
     }
 
     function adjustCameraForDevice() {
@@ -802,6 +976,7 @@
       document.getElementById('startMenu').style.display = 'none';
       document.getElementById('ui').style.display = 'block';
       document.getElementById('topActions').style.display = 'flex';
+      closeLeaderboardModal();
 
       if (mode === 'pc') {
         document.getElementById('mobileControls').style.display = 'none';
@@ -822,6 +997,7 @@
       document.getElementById('topActions').style.display = 'none';
       document.getElementById('mobileControls').style.display = 'none';
       document.getElementById('gameOver').style.display = 'none';
+      closeLeaderboardModal();
     }
 
     function ensureGameStarted() {
@@ -904,9 +1080,9 @@
       for (let c = 0; c < 4; c++) {
         const coinMesh = new THREE.Mesh(
           new THREE.CylinderGeometry(0.45, 0.45, 0.16, 16),
-          new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0x443300 })
+          new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0x643300 })
         );
-        coinMesh.rotation.z = Math.PI / 2;
+        coinMesh.rotation.x = Math.PI / 2;
         coinMesh.position.set(freeLaneX, 0.65, zPos - c * 1.9);
         scene.add(coinMesh);
         coins.push(coinMesh);
@@ -916,7 +1092,6 @@
     // Keyboard controls (PC)
     window.addEventListener('keydown', (e) => {
       if (!playMode || gameOver) return;
-
       if (e.code === 'KeyA' || e.code === 'ArrowLeft') moveLeft();
       if (e.code === 'KeyD' || e.code === 'ArrowRight') moveRight();
       if (e.code === 'KeyW' || e.code === 'ArrowUp' || e.code === 'Space') triggerJump();
@@ -959,7 +1134,6 @@
     window.addEventListener('touchmove', (e) => {
       if (playMode !== 'mobile' || gameOver || swipedThisTouch) return;
       if (e.target.closest('button')) return;
-
       const t = e.touches[0];
       const dx = t.clientX - touchStartX;
       const dy = t.clientY - touchStartY;
@@ -982,11 +1156,11 @@
         isSliding = true;
         cr7Body.rotation.x = Math.PI / 2;
         cr7Body.position.y = 0.35;
+        if (!isGrounded) {
+          velocityY = -0.35;
+        }
+        slideTimer = slideDuration;
       }
-      if (!isGrounded) {
-        velocityY = -0.35;
-      }
-      slideTimer = slideDuration;
     }
 
     function endSlide() {
@@ -1009,7 +1183,7 @@
       }
 
       currentLane = 1;
-      targetX = LANES[1];
+      targetX = LANES[currentLane];
       player.position.set(0, 0, 0);
       endSlide();
       velocityY = 0;
@@ -1017,6 +1191,8 @@
 
       gameStarted = false;
       gameOver = false;
+      currentRunSaved = false;
+      lastFinalScore = 0;
       speed = 0.38;
       distance = 0;
       coinsCount = 0;
@@ -1026,6 +1202,7 @@
 
       document.getElementById('coins').innerText = '0';
       document.getElementById('score').innerText = '0.00';
+      document.getElementById('saveScoreStatus').textContent = '';
       document.getElementById('gameOver').style.display = 'none';
     }
 
@@ -1062,18 +1239,18 @@
           headGroup.rotation.x = -0.35;
         } else if (gameStarted && isGrounded) {
           runCycle += speed * 0.65;
-          const swing = Math.sin(runCycle) * 0.78;
+          const swing = Math.sin(runCycle) * 0.75;
           leftLeg.rotation.x = swing;
           rightLeg.rotation.x = -swing;
           leftArm.rotation.x = -swing * 0.85;
           rightArm.rotation.x = swing * 0.85;
           headGroup.rotation.x = Math.sin(runCycle * 2) * 0.05;
-          cr7Body.position.y = Math.abs(Math.cos(runCycle)) * 0.09;
+          cr7Body.position.y = Math.abs(Math.cos(runCycle)) * 0.08;
         } else if (!isGrounded) {
           leftLeg.rotation.x = 0.45;
           rightLeg.rotation.x = -0.35;
-          leftArm.rotation.x = -0.5;
-          rightArm.rotation.x = -0.5;
+          leftArm.rotation.x = -0.6;
+          rightArm.rotation.x = -0.6;
           headGroup.rotation.x = -0.1;
         } else {
           leftLeg.rotation.x = 0;
@@ -1083,92 +1260,93 @@
           headGroup.rotation.x = 0;
           cr7Body.position.y = 0;
         }
+      }
 
-        if (gameStarted) {
-          distance += speed * 0.5;
-          speed = Math.min(0.85, 0.38 + distance * 0.00025);
+      if (gameStarted && !gameOver) {
+        distance += speed * 0.5;
+        speed = Math.min(0.85, 0.38 + distance * 0.00025);
 
-          const elapsedSec = (Date.now() - startTime) / 1000;
-          score = computeScore(elapsedSec, distance, coinsCount);
-          document.getElementById('score').innerText = score.toFixed(2);
+        const elapsedSec = (Date.now() - startTime) / 1000;
+        score = computeScore(elapsedSec, distance, coinsCount);
+        document.getElementById('score').innerText = score.toFixed(2);
 
-          spawnTimer += speed;
-          if (spawnTimer >= 22) {
-            spawnRow();
-            spawnTimer = 0;
+        spawnTimer += speed;
+        if (spawnTimer >= 22) {
+          spawnRow();
+          spawnTimer = 0;
+        }
+
+        sidePropTimer += speed;
+        if (sidePropTimer >= 14) {
+          spawnSidePropsRow(-100);
+          sidePropTimer = 0;
+        }
+
+        for (let i = sideProps.length - 1; i >= 0; i--) {
+          const prop = sideProps[i];
+          prop.position.z += speed;
+          if (prop.position.z > 16) {
+            scene.remove(prop);
+            sideProps.splice(i, 1);
+          }
+        }
+
+        const playerBox = new THREE.Box3().setFromObject(cr7Body);
+        playerBox.min.addScalar(0.15);
+        playerBox.max.subScalar(0.15);
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const obs = obstacles[i];
+          obs.mesh.position.z += speed;
+
+          if (obs.type === 'red_bird') {
+            const flap = Math.sin(animTime * 5 + i) * 0.55;
+            obs.mesh.userData.leftWingPivot.rotation.z = flap;
+            obs.mesh.userData.rightWingPivot.rotation.z = -flap;
+            obs.mesh.position.y = Math.sin(animTime * 4 + i) * 0.08;
           }
 
-          sidePropTimer += speed;
-          if (sidePropTimer >= 14) {
-            spawnSidePropsRow(-100);
-            sidePropTimer = 0;
+          const obsBox = new THREE.Box3().setFromObject(obs.mesh);
+          if (playerBox.intersectsBox(obsBox)) {
+            gameOver = true;
+            stopMp3Music();
+            const finalElapsedSec = (Date.now() - startTime) / 1000;
+            const finalScore = computeScore(finalElapsedSec, distance, coinsCount);
+            lastFinalScore = Number(finalScore.toFixed(2));
+            document.getElementById('finalStats').innerText =
+              `Coins: ${coinsCount} 🪙 | Score: ${finalScore.toFixed(2)} ⭐`;
+            document.getElementById('gameOver').style.display = 'block';
           }
 
-          for (let i = sideProps.length - 1; i >= 0; i--) {
-            const prop = sideProps[i];
-            prop.position.z += speed;
-            if (prop.position.z > 16) {
-              scene.remove(prop);
-              sideProps.splice(i, 1);
-            }
+          if (obs.mesh.position.z > 15) {
+            scene.remove(obs.mesh);
+            obstacles.splice(i, 1);
+          }
+        }
+
+        for (let i = coins.length - 1; i >= 0; i--) {
+          const coin = coins[i];
+          coin.position.z += speed;
+          coin.rotation.y += 0.05;
+
+          const coinBox = new THREE.Box3().setFromObject(coin);
+          coinBox.expandByScalar(0.15);
+          if (playerBox.intersectsBox(coinBox)) {
+            coinsCount++;
+            document.getElementById('coins').innerText = coinsCount;
+            scene.remove(coin);
+            coins.splice(i, 1);
+            continue;
           }
 
-          const playerBox = new THREE.Box3().setFromObject(cr7Body);
-          playerBox.min.addScalar(0.15);
-          playerBox.max.subScalar(0.15);
-
-          for (let i = obstacles.length - 1; i >= 0; i--) {
-            const obs = obstacles[i];
-            obs.mesh.position.z += speed;
-
-            if (obs.type === 'red_bird') {
-              const flap = Math.sin(animTime * 5 + i) * 0.55;
-              obs.mesh.userData.leftWingPivot.rotation.z = flap;
-              obs.mesh.userData.rightWingPivot.rotation.z = -flap;
-              obs.mesh.position.y = Math.sin(animTime * 3 + i) * 0.08;
-            }
-
-            const obsBox = new THREE.Box3().setFromObject(obs.mesh);
-            if (playerBox.intersectsBox(obsBox)) {
-              gameOver = true;
-              stopMp3Music();
-              const finalElapsedSec = (Date.now() - startTime) / 1000;
-              const finalScore = computeScore(finalElapsedSec, distance, coinsCount);
-              document.getElementById('finalStats').innerText =
-                `Coins: ${coinsCount} 🪙 | Score: ${finalScore.toFixed(2)} ⭐`;
-              document.getElementById('gameOver').style.display = 'block';
-            }
-
-            if (obs.mesh.position.z > 15) {
-              scene.remove(obs.mesh);
-              obstacles.splice(i, 1);
-            }
-          }
-
-          for (let i = coins.length - 1; i >= 0; i--) {
-            const coin = coins[i];
-            coin.position.z += speed;
-            coin.rotation.y += 0.08;
-
-            const coinBox = new THREE.Box3().setFromObject(coin);
-            coinBox.expandByScalar(0.35);
-            if (playerBox.intersectsBox(coinBox)) {
-              coinsCount++;
-              document.getElementById('coins').innerText = coinsCount;
-              scene.remove(coin);
-              coins.splice(i, 1);
-              continue;
-            }
-
-            if (coin.position.z > 15) {
-              scene.remove(coin);
-              coins.splice(i, 1);
-            }
+          if (coin.position.z > 15) {
+            scene.remove(coin);
+            coins.splice(i, 1);
           }
         }
       }
 
-      camera.position.x += (player.position.x * 0.45 - camera.position.x) * 0.1;
+      camera.position.x += (player.position.x * 0.65 - camera.position.x) * 0.1;
       renderer.render(scene, camera);
     }
 
