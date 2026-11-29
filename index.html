@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>3D Sea Runner - CR7 Low Poly</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      background: #021b29;
+    }
+    #ui {
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      color: white;
+      background: rgba(0, 20, 35, 0.72);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 16px;
+      line-height: 1.7;
+      user-select: none;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    #controls {
+      position: fixed;
+      bottom: 15px;
+      left: 15px;
+      color: #e0f7fa;
+      background: rgba(0, 20, 35, 0.65);
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 14px;
+      user-select: none;
+    }
+    #gameOver {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(2, 22, 38, 0.94);
+      color: white;
+      padding: 30px 45px;
+      border-radius: 16px;
+      text-align: center;
+      display: none;
+      border: 2px solid #00e5ff;
+    }
+    #gameOver h2 {
+      margin: 0 0 10px;
+      color: #ff5252;
+      font-size: 30px;
+    }
+    #gameOver p {
+      font-size: 18px;
+      margin: 8px 0;
+    }
+    button {
+      margin-top: 15px;
+      padding: 12px 26px;
+      font-size: 17px;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      background: #00b0ff;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #40c4ff;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="ui">
+    <div>🪙 Coins: <b id="coins">0</b></div>
+    <div>🏃 Distance: <b id="distance">0</b> m</div>
+    <div>⏱️ Temps: <b id="timer">0.0</b> s</div>
+  </div>
+
+  <div id="controls">
+    <b>Contrôles:</b> Gauche/Droite (<b>A / D</b> ou Flèches) • Saut (<b>W / ↑ / Space</b>) • Slide (<b>S / ↓</b>)
+  </div>
+
+  <div id="gameOver">
+    <h2>Game Over! 💥</h2>
+    <p id="finalStats"></p>
+    <button onclick="resetGame()">Rejouer</button>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x4fc3f7);
+    scene.fog = new THREE.Fog(0x4fc3f7, 25, 105);
+
+    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(0, 5.5, 9);
+    camera.lookAt(0, 1.5, -10);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+    const dirLight = new THREE.DirectionalLight(0xfffde7, 0.95);
+    dirLight.position.set(14, 26, 16);
+    dirLight.castShadow = true;
+    scene.add(dirLight);
+
+    const LANES = [-2.5, 0, 2.5];
+
+    // B7ar wesi3 fou9 el me
+    const seaMat = new THREE.MeshStandardMaterial({
+      color: 0x0288d1,
+      roughness: 0.25,
+      metalness: 0.2
+    });
+    const sea = new THREE.Mesh(
+      new THREE.PlaneGeometry(240, 260, 32, 32),
+      seaMat
+    );
+    sea.rotation.x = -Math.PI / 2;
+    sea.position.set(0, -0.45, -90);
+    sea.receiveShadow = true;
+    scene.add(sea);
+
+    const seaPosAttr = sea.geometry.attributes.position;
+    const seaBaseZ = new Float32Array(seaPosAttr.count);
+    for (let i = 0; i < seaPosAttr.count; i++) {
+      seaBaseZ[i] = seaPosAttr.getZ(i);
+    }
+
+    // 3 Pontons / passerelles fi fou9 l'b7ar bch yejri 3lihom CR7
+    const dockWoodMat = new THREE.MeshStandardMaterial({ color: 0x8d6e63, roughness: 0.85 });
+    const edgeMat = new THREE.MeshStandardMaterial({ color: 0x5d4037, roughness: 0.9 });
+
+    for (let laneX of LANES) {
+      const dock = new THREE.Mesh(
+        new THREE.BoxGeometry(1.75, 0.22, 220),
+        dockWoodMat
+      );
+      dock.position.set(laneX, -0.08, -90);
+      dock.receiveShadow = true;
+      scene.add(dock);
+
+      const leftTrim = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.26, 220), edgeMat);
+      leftTrim.position.set(laneX - 0.85, -0.06, -90);
+
+      const rightTrim = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.26, 220), edgeMat);
+      rightTrim.position.set(laneX + 0.85, -0.06, -90);
+
+      scene.add(leftTrim, rightTrim);
+    }
+
+    // Texture fiha ra9m 7 lel maillot
+    function createNumber7Texture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 128;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#c62828';
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 78px Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('7', 64, 68);
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    // Bna2 character CR7 low-poly bel Group
+    const player = new THREE.Group();
+    const cr7Body = new THREE.Group();
+    player.add(cr7Body);
+    scene.add(player);
+
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xd99b66, roughness: 0.7 });
+    const redMat = new THREE.MeshStandardMaterial({ color: 0xc62828, roughness: 0.6 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x212121, roughness: 0.8 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: 0xff4081, roughness: 0.5 });
+    const num7Mat = new THREE.MeshStandardMaterial({ map: createNumber7Texture(), roughness: 0.6 });
+
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.0, 0.52), redMat);
+    torso.position.y = 1.15;
+    torso.castShadow = true;
+    cr7Body.add(torso);
+
+    const backNum = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.55), num7Mat);
+    backNum.position.set(0, 1.18, 0.27);
+    backNum.rotation.y = Math.PI;
+    cr7Body.add(backNum);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 0.62), skinMat);
+    head.position.y = 2.02;
+    head.castShadow = true;
+    cr7Body.add(head);
+
+    const hair = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.24, 0.66), hairMat);
+    hair.position.y = 2.34;
+    hair.castShadow = true;
+    cr7Body.add(hair);
+
+    function makeArm(xPos) {
+      const pivot = new THREE.Group();
+      pivot.position.set(xPos, 1.58, 0);
+      const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.28), redMat);
+      sleeve.position.y = -0.12;
+      sleeve.castShadow = true;
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.58, 0.25), skinMat);
+      arm.position.y = -0.42;
+      arm.castShadow = true;
+      pivot.add(sleeve, arm);
+      cr7Body.add(pivot);
+      return pivot;
+    }
+
+    const leftArm = makeArm(-0.64);
+    const rightArm = makeArm(0.64);
+
+    function makeLeg(xPos) {
+      const pivot = new THREE.Group();
+      pivot.position.set(xPos, 0.66, 0);
+      const shortMesh = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.26, 0.42), redMat);
+      shortMesh.position.y = -0.1;
+      shortMesh.castShadow = true;
+      const sockMesh = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.46, 0.28), redMat);
+      sockMesh.position.y = -0.42;
+      sockMesh.castShadow = true;
+      const shoeMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 0.5), shoeMat);
+      shoeMesh.position.set(0, -0.62, -0.08);
+      shoeMesh.castShadow = true;
+      pivot.add(shortMesh, sockMesh, shoeMesh);
+      cr7Body.add(pivot);
+      return pivot;
+    }
+
+    const leftLeg = makeLeg(-0.24);
+    const rightLeg = makeLeg(0.24);
+
+    // Bateau fi blaset el train (3ali w fih détails)
+    function createSeaBoat() {
+      const boat = new THREE.Group();
+
+      const hullMat = new THREE.MeshStandardMaterial({ color: 0xf5f5f5, roughness: 0.4 });
+      const stripeMat = new THREE.MeshStandardMaterial({ color: 0xd32f2f, roughness: 0.5 });
+      const cabinMat = new THREE.MeshStandardMaterial({ color: 0x0277bd, roughness: 0.35 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x263238, roughness: 0.7 });
+
+      const hull = new THREE.Mesh(new THREE.BoxGeometry(2.05, 1.4, 8.6), hullMat);
+      hull.position.set(0, 0.7, 0);
+      hull.castShadow = true;
+      hull.receiveShadow = true;
+      boat.add(hull);
+
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.28, 8.65), stripeMat);
+      stripe.position.set(0, 1.05, 0);
+      boat.add(stripe);
+
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.65, 1.85, 4.4), cabinMat);
+      cabin.position.set(0, 2.25, -0.5);
+      cabin.castShadow = true;
+      boat.add(cabin);
+
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.2, 4.7), hullMat);
+      roof.position.set(0, 3.25, -0.5);
+      roof.castShadow = true;
+      boat.add(roof);
+
+      const stack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.75, 0.65), darkMat);
+      stack.position.set(0, 3.65, -1.2);
+      boat.add(stack);
+
+      return boat;
+    }
+
+    // Lou7 mkaser l'wata (obstacle na99zou fou9ou)
+    function createLowBrokenWood() {
+      const woodGroup = new THREE.Group();
+
+      const plankMat1 = new THREE.MeshStandardMaterial({ color: 0x8d6e63, roughness: 0.85 });
+      const plankMat2 = new THREE.MeshStandardMaterial({ color: 0x6d4c41, roughness: 0.9 });
+      const splinterMat = new THREE.MeshStandardMaterial({ color: 0xa1887f, roughness: 0.8 });
+
+      const baseY = 0.45;
+
+      const p1 = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.22, 0.45), plankMat1);
+      p1.position.set(0, baseY - 0.15, 0);
+      p1.rotation.z = 0.18;
+      p1.rotation.y = 0.12;
+      p1.castShadow = true;
+
+      const p2 = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.2, 0.42), plankMat2);
+      p2.position.set(0.08, baseY + 0.12, 0.05);
+      p2.rotation.z = -0.24;
+      p2.rotation.x = 0.15;
+      p2.castShadow = true;
+
+      const p3 = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.18, 0.35), splinterMat);
+      p3.position.set(-0.45, baseY + 0.32, -0.04);
+      p3.rotation.z = 0.42;
+      p3.castShadow = true;
+
+      woodGroup.add(p1, p2, p3);
+      return woodGroup;
+    }
+
+    // 3asfour lounou a7mer yet9at3el w y7arrek jen7anou
+    function createRedBird() {
+      const birdGroup = new THREE.Group();
+
+      const redBirdMat = new THREE.MeshStandardMaterial({ color: 0xe53935, roughness: 0.5 });
+      const beakMat = new THREE.MeshStandardMaterial({ color: 0xffb300, roughness: 0.4 });
+      const eyeMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.3 });
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.65, 1.15), redBirdMat);
+      body.position.set(0, 1.75, 0);
+      body.castShadow = true;
+      birdGroup.add(body);
+
+      const birdHead = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.55, 0.55), redBirdMat);
+      birdHead.position.set(0, 2.02, 0.55);
+      birdHead.castShadow = true;
+      birdGroup.add(birdHead);
+
+      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.38, 6), beakMat);
+      beak.rotation.x = Math.PI / 2;
+      beak.position.set(0, 1.98, 0.98);
+      birdGroup.add(beak);
+
+      const eyeGeo = new THREE.BoxGeometry(0.08, 0.1, 0.1);
+      const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+      leftEye.position.set(-0.29, 2.08, 0.65);
+      const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
+      rightEye.position.set(0.29, 2.08, 0.65);
+      birdGroup.add(leftEye, rightEye);
+
+      const leftWingPivot = new THREE.Group();
+      leftWingPivot.position.set(-0.38, 1.85, 0.05);
+      const leftWing = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.12, 0.55), redBirdMat);
+      leftWing.position.set(-0.42, 0, 0);
+      leftWing.castShadow = true;
+      leftWingPivot.add(leftWing);
+
+      const rightWingPivot = new THREE.Group();
+      rightWingPivot.position.set(0.38, 1.85, 0.05);
+      const rightWing = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.12, 0.55), redBirdMat);
+      rightWing.position.set(0.42, 0, 0);
+      rightWing.castShadow = true;
+      rightWingPivot.add(rightWing);
+
+      birdGroup.add(leftWingPivot, rightWingPivot);
+      birdGroup.userData = { leftWingPivot, rightWingPivot };
+
+      return birdGroup;
+    }
+
+    let currentLane = 1;
+    let targetX = LANES[currentLane];
+    let velocityY = 0;
+    const gravity = -0.022;
+    const jumpForce = 0.42;
+    let isGrounded = true;
+    let isSliding = false;
+    let slideTimer = 0;
+    let runCycle = 0;
+    let waveTime = 0;
+
+    let gameStarted = false;
+    let gameOver = false;
+    let speed = 0.38;
+    let distance = 0;
+    let coinsCount = 0;
+    let startTime = 0;
+
+    let obstacles = [];
+    let coins = [];
+    let spawnTimer = 0;
+
+    function spawnRow() {
+      const zPos = -95;
+      const lanesOrder = [0, 1, 2].sort(() => Math.random() - 0.5);
+      const obstacleCount = Math.random() < 0.45 ? 2 : 1;
+
+      for (let i = 0; i < obstacleCount; i++) {
+        const laneIdx = lanesOrder[i];
+        const x = LANES[laneIdx];
+        const typeRoll = Math.random();
+
+        let mesh, type;
+        if (typeRoll < 0.45) {
+          type = 'boat';
+          mesh = createSeaBoat();
+          mesh.position.set(x, 0, zPos - 3);
+        } else if (typeRoll < 0.75) {
+          type = 'low_wood';
+          mesh = createLowBrokenWood();
+          mesh.position.set(x, 0, zPos);
+        } else {
+          type = 'red_bird';
+          mesh = createRedBird();
+          mesh.position.set(x, 0, zPos);
+        }
+
+        scene.add(mesh);
+        obstacles.push({ mesh, type });
+      }
+
+      const freeLaneX = LANES[lanesOrder[obstacleCount]];
+      for (let c = 0; c < 4; c++) {
+        const coinMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.45, 0.45, 0.16, 16),
+          new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0x443300 })
+        );
+        coinMesh.rotation.z = Math.PI / 2;
+        coinMesh.position.set(freeLaneX, 0.65, zPos - c * 1.9);
+        scene.add(coinMesh);
+        coins.push(coinMesh);
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (gameOver) return;
+
+      const validKeys = ['KeyA', 'ArrowLeft', 'KeyD', 'ArrowRight', 'KeyW', 'ArrowUp', 'Space', 'KeyS', 'ArrowDown'];
+      if (!gameStarted && validKeys.includes(e.code)) {
+        gameStarted = true;
+        startTime = Date.now();
+      }
+
+      if ((e.code === 'KeyA' || e.code === 'ArrowLeft') && currentLane > 0) {
+        currentLane--;
+        targetX = LANES[currentLane];
+      }
+      if ((e.code === 'KeyD' || e.code === 'ArrowRight') && currentLane < 2) {
+        currentLane++;
+        targetX = LANES[currentLane];
+      }
+      if ((e.code === 'KeyW' || e.code === 'ArrowUp' || e.code === 'Space') && isGrounded) {
+        velocityY = jumpForce;
+        isGrounded = false;
+        endSlide();
+      }
+      if (e.code === 'KeyS' || e.code === 'ArrowDown') {
+        startSlide();
+      }
+    });
+
+    function startSlide() {
+      if (!isSliding) {
+        isSliding = true;
+        cr7Body.rotation.x = Math.PI / 2;
+        cr7Body.position.y = 0.35;
+      }
+      if (!isGrounded) {
+        velocityY = -0.35;
+      }
+      slideTimer = 35;
+    }
+
+    function endSlide() {
+      isSliding = false;
+      cr7Body.rotation.x = 0;
+      cr7Body.position.y = 0;
+    }
+
+    function resetGame() {
+      obstacles.forEach(o => scene.remove(o.mesh));
+      coins.forEach(c => scene.remove(c));
+      obstacles = [];
+      coins = [];
+
+      currentLane = 1;
+      targetX = LANES[1];
+      player.position.set(0, 0, 0);
+      endSlide();
+      velocityY = 0;
+      isGrounded = true;
+
+      gameStarted = false;
+      gameOver = false;
+      speed = 0.38;
+      distance = 0;
+      coinsCount = 0;
+      spawnTimer = 0;
+
+      document.getElementById('coins').innerText = '0';
+      document.getElementById('distance').innerText = '0';
+      document.getElementById('timer').innerText = '0.0';
+      document.getElementById('gameOver').style.display = 'none';
+    }
+
+    resetGame();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      waveTime += gameStarted ? speed * 0.25 : 0.04;
+      for (let i = 0; i < seaPosAttr.count; i++) {
+        const x = seaPosAttr.getX(i);
+        const y = seaPosAttr.getY(i);
+        const wave = Math.sin(x * 0.12 + waveTime) * 0.14 + Math.cos(y * 0.12 + waveTime * 1.2) * 0.14;
+        seaPosAttr.setZ(i, seaBaseZ[i] + wave);
+      }
+      seaPosAttr.needsUpdate = true;
+
+      if (!gameOver) {
+        player.position.x += (targetX - player.position.x) * 0.22;
+
+        velocityY += gravity;
+        player.position.y += velocityY;
+
+        if (player.position.y <= 0) {
+          player.position.y = 0;
+          velocityY = 0;
+          isGrounded = true;
+        }
+
+        if (isSliding) {
+          slideTimer--;
+          if (slideTimer <= 0) endSlide();
+        }
+
+        if (isSliding) {
+          cr7Body.position.y = 0.35;
+          leftLeg.rotation.x = 0;
+          rightLeg.rotation.x = 0;
+          leftArm.rotation.x = -0.3;
+          rightArm.rotation.x = -0.3;
+        } else if (gameStarted && isGrounded) {
+          runCycle += speed * 0.65;
+          const swing = Math.sin(runCycle) * 0.75;
+          leftLeg.rotation.x = swing;
+          rightLeg.rotation.x = -swing;
+          leftArm.rotation.x = -swing * 0.8;
+          rightArm.rotation.x = swing * 0.8;
+          cr7Body.position.y = Math.abs(Math.cos(runCycle)) * 0.08;
+        } else if (!isGrounded) {
+          leftLeg.rotation.x = 0.45;
+          rightLeg.rotation.x = -0.35;
+          leftArm.rotation.x = -0.5;
+          rightArm.rotation.x = -0.5;
+        } else {
+          leftLeg.rotation.x = 0;
+          rightLeg.rotation.x = 0;
+          leftArm.rotation.x = 0;
+          rightArm.rotation.x = 0;
+          cr7Body.position.y = 0;
+        }
+
+        if (gameStarted) {
+          distance += speed * 0.5;
+          speed = Math.min(0.85, 0.38 + distance * 0.00025);
+
+          document.getElementById('distance').innerText = Math.floor(distance);
+          document.getElementById('timer').innerText = ((Date.now() - startTime) / 1000).toFixed(1);
+
+          spawnTimer += speed;
+          if (spawnTimer >= 22) {
+            spawnRow();
+            spawnTimer = 0;
+          }
+
+          const playerBox = new THREE.Box3().setFromObject(cr7Body);
+          playerBox.min.addScalar(0.15);
+          playerBox.max.subScalar(0.15);
+
+          for (let i = obstacles.length - 1; i >= 0; i--) {
+            const obs = obstacles[i];
+            obs.mesh.position.z += speed;
+
+            if (obs.type === 'boat') {
+              obs.mesh.rotation.z = Math.sin(waveTime * 2 + i) * 0.03;
+            } else if (obs.type === 'red_bird') {
+              const flap = Math.sin(waveTime * 5 + i) * 0.55;
+              obs.mesh.userData.leftWingPivot.rotation.z = flap;
+              obs.mesh.userData.rightWingPivot.rotation.z = -flap;
+              obs.mesh.position.y = Math.sin(waveTime * 3 + i) * 0.08;
+            }
+
+            const obsBox = new THREE.Box3().setFromObject(obs.mesh);
+            if (playerBox.intersectsBox(obsBox)) {
+              gameOver = true;
+              const finalTime = ((Date.now() - startTime) / 1000).toFixed(1);
+              document.getElementById('finalStats').innerText =
+                `Coins: ${coinsCount} 🪙 | Distance: ${Math.floor(distance)} m | Temps: ${finalTime} s`;
+              document.getElementById('gameOver').style.display = 'block';
+            }
+
+            if (obs.mesh.position.z > 15) {
+              scene.remove(obs.mesh);
+              obstacles.splice(i, 1);
+            }
+          }
+
+          for (let i = coins.length - 1; i >= 0; i--) {
+            const coin = coins[i];
+            coin.position.z += speed;
+            coin.rotation.y += 0.08;
+
+            const coinBox = new THREE.Box3().setFromObject(coin);
+            coinBox.expandByScalar(0.35);
+            if (playerBox.intersectsBox(coinBox)) {
+              coinsCount++;
+              document.getElementById('coins').innerText = coinsCount;
+              scene.remove(coin);
+              coins.splice(i, 1);
+              continue;
+            }
+
+            if (coin.position.z > 15) {
+              scene.remove(coin);
+              coins.splice(i, 1);
+            }
+          }
+        }
+      }
+
+      camera.position.x += (player.position.x * 0.45 - camera.position.x) * 0.1;
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+</body>
+</html>
