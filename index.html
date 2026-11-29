@@ -44,7 +44,7 @@
     #startMenu p {
       font-size: clamp(16px, 3.5vw, 20px);
       color: #f1faee;
-      margin: 0 0 32px;
+      margin: 0 0 22px;
     }
     .mode-buttons {
       display: flex;
@@ -98,10 +98,11 @@
       position: fixed;
       top: 12px;
       right: 12px;
-      z-index: 10;
-      display: flex;
+      z-index: 20;
+      display: none;
       gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
     }
     .top-btn {
       padding: 10px 14px;
@@ -109,9 +110,107 @@
       font-weight: bold;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(15, 23, 42, 0.82);
+      background: rgba(15, 23, 42, 0.85);
       color: white;
       cursor: pointer;
+    }
+
+    /* Side Drawer Menu (Music, Leaderboard, Google Sign-In, Codes) */
+    #sideMenuBackdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 34;
+      background: rgba(2, 6, 23, 0.45);
+      display: none;
+    }
+    #sideMenuPanel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
+      width: min(88vw, 320px);
+      background: rgba(15, 23, 42, 0.98);
+      border-left: 2px solid #ffd166;
+      color: white;
+      padding: 20px 18px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      box-shadow: -8px 0 28px rgba(0, 0, 0, 0.5);
+    }
+    .side-menu-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      padding-bottom: 12px;
+    }
+    .side-menu-header h3 {
+      margin: 0;
+      color: #ffd166;
+      font-size: 19px;
+    }
+    .side-section {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .side-section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #94a3b8;
+      font-weight: bold;
+    }
+    .code-row {
+      display: flex;
+      gap: 8px;
+    }
+    .code-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(2, 6, 23, 0.9);
+      color: white;
+      font-size: 14px;
+    }
+    .code-feedback {
+      font-size: 12px;
+      min-height: 16px;
+      color: #38bdf8;
+      line-height: 1.35;
+    }
+    .auth-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .auth-pill img {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .side-auth-note {
+      font-size: 12px;
+      color: #fef08a;
+      line-height: 1.4;
+      min-height: 16px;
     }
 
     /* Touch controls for Mobile */
@@ -158,7 +257,7 @@
       left: 50%;
       transform: translate(-50%, -50%);
       z-index: 30;
-      width: min(90vw, 390px);
+      width: min(90vw, 410px);
       background: rgba(15, 23, 42, 0.96);
       color: white;
       padding: 26px 24px;
@@ -184,8 +283,8 @@
       flex-wrap: wrap;
     }
     .action-btn {
-      padding: 12px 22px;
-      font-size: 16px;
+      padding: 11px 16px;
+      font-size: 14px;
       font-weight: bold;
       border: none;
       border-radius: 10px;
@@ -193,12 +292,20 @@
       color: white;
       cursor: pointer;
     }
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
     .action-btn.secondary {
       background: #455a64;
     }
     .action-btn.gold {
       background: #ffd166;
       color: #0f172a;
+    }
+    .action-btn.danger {
+      background: #dc2626;
+      color: #ffffff;
     }
     .lb-save-row {
       display: flex;
@@ -217,6 +324,19 @@
       color: white;
       font-size: 14px;
     }
+    .lb-save-row input:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .locked-auth-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      font-size: 13px;
+      color: #fecaca;
+    }
     .lb-status {
       margin-top: 8px;
       font-size: 13px;
@@ -230,7 +350,7 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      z-index: 40;
+      z-index: 60;
       width: min(92vw, 480px);
       background: rgba(15, 23, 42, 0.98);
       color: white;
@@ -260,13 +380,21 @@
       color: #94a3b8;
       font-size: 12px;
     }
+    .lb-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
   <!-- Background MP3 playlist inside the "jeux" folder -->
   <audio id="bgMusic" preload="auto"></audio>
 
-  <!-- Landing Menu -->
+  <!-- Start menu: Choose PC or Mobile -->
   <div id="startMenu">
     <h1>3D Rail Runner - CR7</h1>
     <p>How do you want to play?</p>
@@ -280,20 +408,59 @@
         <span class="mode-title">Mobile</span>
       </button>
     </div>
-    <button class="action-btn gold" style="margin-top: 22px;" onclick="openLeaderboardModal()">🏆 Leaderboard</button>
   </div>
 
   <!-- In-Game UI -->
   <div id="ui">
     <div>🪙 Coins: <b id="coins">0</b></div>
     <div>⭐ Score: <b id="score">0.00</b></div>
+    <div id="hudUserLine" style="font-size: 12px; color: #93c5fd;">Guest (Score saving locked)</div>
   </div>
 
   <div class="top-actions" id="topActions">
-    <button class="top-btn" onclick="openLeaderboardModal()">🏆 Leaderboard</button>
-    <button class="top-btn" id="musicBtn" onclick="toggleMusic()">🔊 Music</button>
-    <button class="top-btn" onclick="backToMenu()">☰ Menu</button>
+    <button class="top-btn" onclick="openSideMenu()">☰ Menu</button>
   </div>
+
+  <!-- Side Drawer Menu -->
+  <div id="sideMenuBackdrop" onclick="closeSideMenu()"></div>
+  <aside id="sideMenuPanel">
+    <div class="side-menu-header">
+      <h3>☰ Menu</h3>
+      <button class="action-btn secondary" type="button" style="padding: 6px 12px;" onclick="closeSideMenu()">✕</button>
+    </div>
+
+    <div class="side-section">
+      <div class="side-section-title">Codes</div>
+      <div class="code-row">
+        <input id="secretCodeInput" type="text" maxlength="30" />
+        <button class="action-btn gold" type="button" style="padding: 9px 14px;" onclick="applySecretCode()">Apply</button>
+      </div>
+      <div id="codeFeedback" class="code-feedback"></div>
+    </div>
+
+    <div class="side-section">
+      <div class="side-section-title">Google Account</div>
+      <div id="sideAuthBadge" class="auth-pill" style="display:none;">
+        <img id="sideAuthAvatar" src="" alt="" style="display:none;" />
+        <span id="sideAuthName"></span>
+      </div>
+      <button class="action-btn" id="sideGoogleBtn" type="button" onclick="signInWithGoogle()">🔐 Sign in with Google</button>
+      <button class="action-btn danger" id="sideLogoutBtn" type="button" style="display:none;" onclick="signOutGoogle()">Sign Out</button>
+      <div id="sideAuthNote" class="side-auth-note">Sign in with your Google email to save scores.</div>
+    </div>
+
+    <div class="side-section">
+      <div class="side-section-title">Rankings & Audio</div>
+      <button class="action-btn gold" type="button" onclick="closeSideMenu(); openLeaderboardModal();">🏆 Leaderboard</button>
+      <button class="action-btn secondary" id="sideMusicBtn" type="button" onclick="toggleMusic()">🔊 Music: On</button>
+    </div>
+
+    <div class="side-section">
+      <div class="side-section-title">Game</div>
+      <button class="action-btn secondary" type="button" onclick="closeSideMenu(); resetGame();">🔄 Restart Run</button>
+      <button class="action-btn secondary" type="button" onclick="backToDeviceMenu()">💻/📱 Change Mode</button>
+    </div>
+  </aside>
 
   <div id="mobileControls">
     <div class="touch-group">
@@ -309,15 +476,24 @@
   <div id="gameOver">
     <h2>Game Over! 🚩</h2>
     <p id="finalStats"></p>
-    <div class="lb-save-row">
-      <input id="playerPseudoInput" type="text" placeholder="Ton pseudo (ex: CR7)" maxlength="20" />
-      <button class="action-btn gold" type="button" onclick="saveCurrentGameScore()">Save Score</button>
+
+    <div id="authRequiredBox" class="locked-auth-box">
+      <div>🔒 You must sign in with your Google email to save your score to the Leaderboard.</div>
+      <button class="action-btn" style="margin-top: 10px; padding: 9px 16px; font-size: 14px;" type="button" onclick="signInWithGoogle()">
+        🔐 Sign in with Google
+      </button>
     </div>
+
+    <div id="saveScoreControls" class="lb-save-row" style="display:none;">
+      <input id="playerPseudoInput" type="text" placeholder="Your nickname (e.g. CR7)" maxlength="20" />
+      <button id="saveScoreBtn" class="action-btn gold" type="button" onclick="saveCurrentGameScore()">Save Score</button>
+    </div>
+
     <div id="saveScoreStatus" class="lb-status"></div>
     <div class="go-actions">
       <button class="action-btn" onclick="resetGame()">Play Again</button>
       <button class="action-btn gold" type="button" onclick="openLeaderboardModal()">🏆 Leaderboard</button>
-      <button class="action-btn secondary" onclick="backToMenu()">Menu</button>
+      <button class="action-btn secondary" onclick="openSideMenu()">☰ Menu</button>
     </div>
   </div>
 
@@ -341,6 +517,10 @@
       </tbody>
     </table>
     <div id="leaderboardStatus" class="lb-status"></div>
+    <div class="lb-footer">
+      <button class="action-btn danger" id="resetLeaderboardBtn" type="button" onclick="resetLeaderboardFromZero()">🗑 Reset (0)</button>
+      <span style="font-size: 12px; color: #94a3b8;">Top 10 Scores</span>
+    </div>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -350,8 +530,25 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_yu0Tri-BOIonrglbw66_Xw_DzqClzYK';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    let currentUser = null;
     let currentRunSaved = false;
     let lastFinalScore = 0;
+    let bonusScore = 0;
+    let usedCodesThisRun = new Set();
+
+    // Secret / Promo codes registry (each code usable once per run)
+    const SECRET_CODES = {
+      isleem: {
+        bonusScore: 500000,
+        bonusCoins: 0,
+        message: 'Code applied! +500,000 score added.'
+      },
+      'isleem-2010': {
+        bonusScore: 0,
+        bonusCoins: 50000,
+        message: 'Code applied! +50,000 coins added.'
+      }
+    };
 
     function escapeHtml(text) {
       return String(text || '')
@@ -361,30 +558,224 @@
         .replace(/"/g, '&quot;');
     }
 
+    function getGooglePlayerLabel(user) {
+      if (!user) return '';
+      const meta = user.user_metadata || {};
+      const raw = meta.full_name || meta.name || (user.email ? user.email.split('@')[0] : 'Google_Player');
+      return String(raw).trim().slice(0, 20);
+    }
+
+    function openSideMenu() {
+      document.getElementById('sideMenuBackdrop').style.display = 'block';
+      document.getElementById('sideMenuPanel').style.display = 'flex';
+    }
+
+    function closeSideMenu() {
+      document.getElementById('sideMenuBackdrop').style.display = 'none';
+      document.getElementById('sideMenuPanel').style.display = 'none';
+    }
+
+    function getCurrentTotalScore() {
+      if (gameOver && lastFinalScore > 0) {
+        return lastFinalScore;
+      }
+      const elapsedSec = gameStarted ? (Date.now() - startTime) / 1000 : 0;
+      return computeScore(elapsedSec, distance, coinsCount) + bonusScore;
+    }
+
+    function applySecretCode() {
+      const input = document.getElementById('secretCodeInput');
+      const feedback = document.getElementById('codeFeedback');
+      if (!input || !feedback) return;
+
+      const normalized = input.value.trim().toLowerCase();
+      if (!normalized) {
+        feedback.style.color = '#fbbf24';
+        feedback.textContent = 'Please enter a code first.';
+        return;
+      }
+
+      if (usedCodesThisRun.has(normalized)) {
+        feedback.style.color = '#f87171';
+        feedback.textContent = 'This code has already been used in this run.';
+        return;
+      }
+
+      const entry = SECRET_CODES[normalized];
+      if (!entry) {
+        feedback.style.color = '#f87171';
+        feedback.textContent = 'Invalid code.';
+        return;
+      }
+
+      usedCodesThisRun.add(normalized);
+
+      if (entry.bonusCoins) {
+        coinsCount += entry.bonusCoins;
+        document.getElementById('coins').innerText = coinsCount;
+      }
+
+      if (entry.bonusScore) {
+        bonusScore += entry.bonusScore;
+      }
+
+      score = getCurrentTotalScore();
+      document.getElementById('score').innerText = score.toFixed(2);
+
+      if (gameOver) {
+        const finalElapsedSec = (Date.now() - startTime) / 1000;
+        const recomputed = computeScore(finalElapsedSec, distance, coinsCount) + bonusScore;
+        lastFinalScore = Number(recomputed.toFixed(2));
+        document.getElementById('finalStats').innerText =
+          `Coins: ${coinsCount} 🪙 | Score: ${lastFinalScore.toFixed(2)} ⭐`;
+      }
+
+      input.value = '';
+      feedback.style.color = '#4ade80';
+      feedback.textContent = entry.message;
+    }
+
+    function syncSaveScoreAccessUI() {
+      const authRequiredBox = document.getElementById('authRequiredBox');
+      const saveScoreControls = document.getElementById('saveScoreControls');
+      const saveScoreBtn = document.getElementById('saveScoreBtn');
+      const pseudoInput = document.getElementById('playerPseudoInput');
+      const statusEl = document.getElementById('saveScoreStatus');
+
+      const isLoggedIn = Boolean(currentUser);
+
+      if (authRequiredBox) {
+        authRequiredBox.style.display = isLoggedIn ? 'none' : 'block';
+      }
+      if (saveScoreControls) {
+        saveScoreControls.style.display = isLoggedIn ? 'flex' : 'none';
+      }
+      if (pseudoInput) {
+        pseudoInput.disabled = !isLoggedIn || currentRunSaved;
+        if (isLoggedIn && !pseudoInput.value.trim()) {
+          pseudoInput.value = getGooglePlayerLabel(currentUser);
+        }
+      }
+      if (saveScoreBtn) {
+        saveScoreBtn.disabled = !isLoggedIn || currentRunSaved;
+      }
+      if (!isLoggedIn && statusEl && document.getElementById('gameOver').style.display === 'block') {
+        statusEl.textContent = 'Score saving is locked for guests.';
+      }
+    }
+
+    function applyAuthUI(user) {
+      currentUser = user || null;
+      const sideAuthBadge = document.getElementById('sideAuthBadge');
+      const sideAuthAvatar = document.getElementById('sideAuthAvatar');
+      const sideAuthName = document.getElementById('sideAuthName');
+      const sideGoogleBtn = document.getElementById('sideGoogleBtn');
+      const sideLogoutBtn = document.getElementById('sideLogoutBtn');
+      const sideAuthNote = document.getElementById('sideAuthNote');
+      const hudUserLine = document.getElementById('hudUserLine');
+
+      if (currentUser) {
+        const displayName = getGooglePlayerLabel(currentUser);
+        const meta = currentUser.user_metadata || {};
+
+        sideAuthBadge.style.display = 'inline-flex';
+        sideAuthName.textContent = displayName;
+        if (meta.avatar_url) {
+          sideAuthAvatar.src = meta.avatar_url;
+          sideAuthAvatar.style.display = 'block';
+        } else {
+          sideAuthAvatar.style.display = 'none';
+        }
+
+        sideGoogleBtn.style.display = 'none';
+        sideLogoutBtn.style.display = 'inline-block';
+        hudUserLine.textContent = `Account: ${displayName}`;
+        sideAuthNote.textContent = `Signed in as ${currentUser.email || displayName}`;
+      } else {
+        sideAuthBadge.style.display = 'none';
+        sideAuthAvatar.style.display = 'none';
+        sideGoogleBtn.style.display = 'inline-block';
+        sideLogoutBtn.style.display = 'none';
+        hudUserLine.textContent = 'Guest (Score saving locked)';
+        sideAuthNote.textContent = 'Sign in with your Google email to save scores to the Leaderboard.';
+      }
+
+      syncSaveScoreAccessUI();
+    }
+
+    async function signInWithGoogle() {
+      const sideNote = document.getElementById('sideAuthNote');
+      const saveStatus = document.getElementById('saveScoreStatus');
+      if (sideNote) sideNote.textContent = 'Redirecting to Google sign-in...';
+      if (saveStatus) saveStatus.textContent = 'Redirecting to Google sign-in...';
+
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin + window.location.pathname
+        }
+      });
+      if (error) {
+        console.error('Google OAuth error:', error);
+        if (sideNote) sideNote.textContent = 'Google sign-in error: ' + error.message;
+        if (saveStatus) saveStatus.textContent = 'Google sign-in error: ' + error.message;
+      }
+    }
+
+    async function signOutGoogle() {
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) {
+        console.error('Sign out error:', error);
+      }
+      applyAuthUI(null);
+    }
+
+    async function initAuthSession() {
+      const { data } = await supabaseClient.auth.getSession();
+      applyAuthUI(data?.session?.user || null);
+
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
+        applyAuthUI(session?.user || null);
+      });
+    }
+
+    initAuthSession();
+
     async function saveCurrentGameScore() {
       const statusEl = document.getElementById('saveScoreStatus');
+
+      if (!currentUser) {
+        syncSaveScoreAccessUI();
+        statusEl.textContent = 'You must sign in with your Google email before saving a score.';
+        return;
+      }
+
       if (currentRunSaved) {
         statusEl.textContent = 'Score already saved for this run.';
         return;
       }
 
       const pseudoInput = document.getElementById('playerPseudoInput');
+      const googleName = getGooglePlayerLabel(currentUser);
       const playerName = (pseudoInput && pseudoInput.value.trim())
         ? pseudoInput.value.trim().slice(0, 20)
-        : 'CR7_Fan';
+        : (googleName || 'CR7_Fan');
       const finalScore = Number(lastFinalScore) || Number(score) || 0;
       const modeValue = playMode || 'pc';
 
       statusEl.textContent = 'Saving to Leaderboard...';
 
+      const payload = {
+        user_id: currentUser.id,
+        player_name: playerName,
+        score: finalScore,
+        coins: coinsCount,
+        mode: modeValue
+      };
+
       const { error } = await supabaseClient
         .from('scores')
-        .insert([{
-          player_name: playerName,
-          score: finalScore,
-          coins: coinsCount,
-          mode: modeValue
-        }]);
+        .insert([payload]);
 
       if (error) {
         console.error('Supabase insert error:', error);
@@ -393,6 +784,7 @@
       }
 
       currentRunSaved = true;
+      syncSaveScoreAccessUI();
       statusEl.textContent = 'Score saved to Leaderboard!';
     }
 
@@ -419,7 +811,7 @@
       }
 
       if (!data || data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5">No scores yet. Play a round!</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5">Leaderboard is at 0. No scores yet.</td></tr>';
         return;
       }
 
@@ -434,6 +826,36 @@
       `).join('');
     }
 
+    async function resetLeaderboardFromZero() {
+      const statusEl = document.getElementById('leaderboardStatus');
+      const tbody = document.getElementById('leaderboardTableBody');
+
+      if (!currentUser) {
+        statusEl.style.color = '#f87171';
+        statusEl.textContent = 'Sign in with Google to reset the Leaderboard.';
+        return;
+      }
+
+      statusEl.style.color = '#38bdf8';
+      statusEl.textContent = 'Resetting Leaderboard to 0...';
+
+      const { error } = await supabaseClient
+        .from('scores')
+        .delete()
+        .neq('id', 0);
+
+      if (error) {
+        console.error('Leaderboard reset error:', error);
+        statusEl.style.color = '#f87171';
+        statusEl.textContent = 'Error: ' + error.message;
+        return;
+      }
+
+      tbody.innerHTML = '<tr><td colspan="5">Leaderboard is at 0. No scores yet.</td></tr>';
+      statusEl.style.color = '#4ade80';
+      statusEl.textContent = 'Leaderboard reset to 0.';
+    }
+
     function closeLeaderboardModal() {
       document.getElementById('leaderboardModal').style.display = 'none';
     }
@@ -442,6 +864,13 @@
     const musicTracks = ["music.mp3", "music2.mp3", "music3.mp3"];
     let lastTrackIndex = -1;
     let musicMuted = false;
+
+    function updateMusicButtonLabel() {
+      const sideMusicBtn = document.getElementById("sideMusicBtn");
+      if (sideMusicBtn) {
+        sideMusicBtn.innerText = musicMuted ? "🔇 Music: Muted" : "🔊 Music: On";
+      }
+    }
 
     function pickRandomTrackIndex() {
       if (musicTracks.length <= 1) return 0;
@@ -476,10 +905,10 @@
 
     function toggleMusic() {
       musicMuted = !musicMuted;
-      const btn = document.getElementById("musicBtn");
-      btn.innerText = musicMuted ? "🔇 Mute" : "🔊 Music";
+      updateMusicButtonLabel();
       if (musicMuted) {
         bgMusic.muted = true;
+        bgMusic.pause();
       } else {
         bgMusic.muted = false;
         if (gameStarted && !gameOver) {
@@ -764,7 +1193,7 @@
       }
     }
 
-    // Tall train obstacle
+    // Shorter train obstacle (length 4.6 instead of 8.4)
     function createTrainObstacle() {
       const train = new THREE.Group();
       const bodyMat = new THREE.MeshStandardMaterial({ color: 0xd90429, roughness: 0.4 });
@@ -776,22 +1205,22 @@
         emissiveIntensity: 0.6
       });
 
-      const wagon = new THREE.Mesh(new THREE.BoxGeometry(1.95, 2.55, 8.4), bodyMat);
+      const wagon = new THREE.Mesh(new THREE.BoxGeometry(1.95, 2.55, 4.6), bodyMat);
       wagon.position.set(0, 1.32, 0);
       wagon.castShadow = true;
       wagon.receiveShadow = true;
       train.add(wagon);
 
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.34, 8.45), stripeMat);
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.34, 4.65), stripeMat);
       stripe.position.set(0, 1.25, 0);
       train.add(stripe);
 
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.22, 8.55), roofMat);
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.22, 4.72), roofMat);
       roof.position.set(0, 2.68, 0);
       train.add(roof);
 
       const headlight = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.32, 0.16), lightMat);
-      headlight.position.set(0, 1.75, 4.25);
+      headlight.position.set(0, 1.75, 2.35);
       train.add(headlight);
 
       return train;
@@ -946,6 +1375,7 @@
     let coinsCount = 0;
     let score = 0;
     let startTime = 0;
+    let carSpawnCount = 0;
 
     let obstacles = [];
     let coins = [];
@@ -976,6 +1406,7 @@
       document.getElementById('startMenu').style.display = 'none';
       document.getElementById('ui').style.display = 'block';
       document.getElementById('topActions').style.display = 'flex';
+      closeSideMenu();
       closeLeaderboardModal();
 
       if (mode === 'pc') {
@@ -988,7 +1419,9 @@
       resetGame();
     }
 
-    function backToMenu() {
+    function backToDeviceMenu() {
+      closeSideMenu();
+      closeLeaderboardModal();
       stopMp3Music();
       playMode = null;
       gameStarted = false;
@@ -997,7 +1430,6 @@
       document.getElementById('topActions').style.display = 'none';
       document.getElementById('mobileControls').style.display = 'none';
       document.getElementById('gameOver').style.display = 'none';
-      closeLeaderboardModal();
     }
 
     function ensureGameStarted() {
@@ -1046,7 +1478,8 @@
     function spawnRow() {
       const zPos = -95;
       const lanesOrder = [0, 1, 2].sort(() => Math.random() - 0.5);
-      const obstacleCount = Math.random() < 0.45 ? 2 : 1;
+      let obstacleCount = Math.random() < 0.45 ? 2 : 1;
+      let spawnedTrainThisRow = false;
 
       for (let i = 0; i < obstacleCount; i++) {
         const laneIdx = lanesOrder[i];
@@ -1057,11 +1490,13 @@
         if (typeRoll < 0.35) {
           type = 'train';
           mesh = createTrainObstacle();
-          mesh.position.set(x, 0, zPos - 3);
+          mesh.position.set(x, 0, zPos - 1.5);
+          spawnedTrainThisRow = true;
         } else if (typeRoll < 0.65) {
           type = 'car';
           mesh = createCarObstacle();
           mesh.position.set(x, 0, zPos);
+          carSpawnCount++;
         } else if (typeRoll < 0.85) {
           type = 'low_wood';
           mesh = createLowBrokenWood();
@@ -1074,28 +1509,57 @@
 
         scene.add(mesh);
         obstacles.push({ mesh, type });
+
+        // Every 7th car spawns a train in another lane
+        if (type === 'car' && carSpawnCount % 7 === 0 && !spawnedTrainThisRow) {
+          const extraLaneIdx = lanesOrder.find(idx => idx !== laneIdx && (obstacleCount === 1 || idx !== lanesOrder[1]));
+          if (extraLaneIdx !== undefined) {
+            const extraTrain = createTrainObstacle();
+            extraTrain.position.set(LANES[extraLaneIdx], 0, zPos - 1.5);
+            scene.add(extraTrain);
+            obstacles.push({ mesh: extraTrain, type: 'train' });
+            spawnedTrainThisRow = true;
+            obstacleCount = 2;
+          }
+        }
       }
 
-      const freeLaneX = LANES[lanesOrder[obstacleCount]];
-      for (let c = 0; c < 4; c++) {
-        const coinMesh = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.45, 0.45, 0.16, 16),
-          new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0x643300 })
-        );
-        coinMesh.rotation.x = Math.PI / 2;
-        coinMesh.position.set(freeLaneX, 0.65, zPos - c * 1.9);
-        scene.add(coinMesh);
-        coins.push(coinMesh);
+      const occupiedLanes = new Set(lanesOrder.slice(0, obstacleCount));
+      const freeLaneIdx = [0, 1, 2].find(idx => !occupiedLanes.has(idx));
+      if (freeLaneIdx !== undefined) {
+        const freeLaneX = LANES[freeLaneIdx];
+        for (let c = 0; c < 4; c++) {
+          const coinMesh = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.45, 0.45, 0.16, 16),
+            new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0x643300 })
+          );
+          coinMesh.rotation.x = Math.PI / 2;
+          coinMesh.position.set(freeLaneX, 0.65, zPos - c * 1.9);
+          scene.add(coinMesh);
+          coins.push(coinMesh);
+        }
       }
     }
 
-    // Keyboard controls (PC)
+    // Keyboard controls (PC: Arrow keys only)
     window.addEventListener('keydown', (e) => {
-      if (!playMode || gameOver) return;
-      if (e.code === 'KeyA' || e.code === 'ArrowLeft') moveLeft();
-      if (e.code === 'KeyD' || e.code === 'ArrowRight') moveRight();
-      if (e.code === 'KeyW' || e.code === 'ArrowUp' || e.code === 'Space') triggerJump();
-      if (e.code === 'KeyS' || e.code === 'ArrowDown') triggerSlide();
+      if (playMode !== 'pc' || gameOver) return;
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+
+      if (e.code === 'ArrowLeft') {
+        e.preventDefault();
+        moveLeft();
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        moveRight();
+      } else if (e.code === 'ArrowUp') {
+        e.preventDefault();
+        triggerJump();
+      } else if (e.code === 'ArrowDown') {
+        e.preventDefault();
+        triggerSlide();
+      }
     });
 
     // Touch button controls (Mobile)
@@ -1193,6 +1657,9 @@
       gameOver = false;
       currentRunSaved = false;
       lastFinalScore = 0;
+      bonusScore = 0;
+      usedCodesThisRun = new Set();
+      carSpawnCount = 0;
       speed = 0.38;
       distance = 0;
       coinsCount = 0;
@@ -1203,7 +1670,9 @@
       document.getElementById('coins').innerText = '0';
       document.getElementById('score').innerText = '0.00';
       document.getElementById('saveScoreStatus').textContent = '';
+      document.getElementById('codeFeedback').textContent = '';
       document.getElementById('gameOver').style.display = 'none';
+      syncSaveScoreAccessUI();
     }
 
     resetGame();
@@ -1267,7 +1736,7 @@
         speed = Math.min(0.85, 0.38 + distance * 0.00025);
 
         const elapsedSec = (Date.now() - startTime) / 1000;
-        score = computeScore(elapsedSec, distance, coinsCount);
+        score = computeScore(elapsedSec, distance, coinsCount) + bonusScore;
         document.getElementById('score').innerText = score.toFixed(2);
 
         spawnTimer += speed;
@@ -1311,11 +1780,12 @@
             gameOver = true;
             stopMp3Music();
             const finalElapsedSec = (Date.now() - startTime) / 1000;
-            const finalScore = computeScore(finalElapsedSec, distance, coinsCount);
+            const finalScore = computeScore(finalElapsedSec, distance, coinsCount) + bonusScore;
             lastFinalScore = Number(finalScore.toFixed(2));
             document.getElementById('finalStats').innerText =
               `Coins: ${coinsCount} 🪙 | Score: ${finalScore.toFixed(2)} ⭐`;
             document.getElementById('gameOver').style.display = 'block';
+            syncSaveScoreAccessUI();
           }
 
           if (obs.mesh.position.z > 15) {
