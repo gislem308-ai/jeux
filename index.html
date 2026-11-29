@@ -2,47 +2,193 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <title>3D Sea Runner - CR7 Low Poly</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3D Sea Runner - CR7 (PC & Téléphone)</title>
   <style>
-    body {
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
       margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
       font-family: Arial, sans-serif;
       background: #021b29;
+      touch-action: none;
+      user-select: none;
     }
+
+    /* Page d'accueil: Choix PC ou Téléphone */
+    #startMenu {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: linear-gradient(160deg, #012a4a 0%, #014f86 55%, #0096c7 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+    #startMenu h1 {
+      font-size: clamp(28px, 6vw, 48px);
+      margin: 0 0 10px;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    #startMenu p {
+      font-size: clamp(16px, 3.5vw, 20px);
+      color: #caf0f8;
+      margin: 0 0 32px;
+    }
+    .mode-buttons {
+      display: flex;
+      gap: 22px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .mode-card {
+      width: 210px;
+      padding: 26px 20px;
+      border-radius: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      color: white;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .mode-card:hover, .mode-card:active {
+      transform: translateY(-5px) scale(1.03);
+      background: rgba(255, 255, 255, 0.22);
+      border-color: #00e5ff;
+    }
+    .mode-icon {
+      font-size: 48px;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .mode-title {
+      font-size: 22px;
+      font-weight: bold;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .mode-desc {
+      font-size: 13px;
+      color: #e0f7fa;
+    }
+
+    /* HUD / UI */
     #ui {
       position: fixed;
-      top: 15px;
-      left: 15px;
+      top: 12px;
+      left: 12px;
+      z-index: 10;
       color: white;
       background: rgba(0, 20, 35, 0.72);
-      padding: 12px 18px;
+      padding: 10px 15px;
       border-radius: 12px;
-      font-size: 16px;
-      line-height: 1.7;
-      user-select: none;
+      font-size: 15px;
+      line-height: 1.65;
       border: 1px solid rgba(255, 255, 255, 0.15);
+      display: none;
+    }
+    #menuBtn {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 10;
+      padding: 10px 15px;
+      font-size: 14px;
+      font-weight: bold;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(0, 20, 35, 0.78);
+      color: white;
+      cursor: pointer;
+      display: none;
     }
     #controls {
       position: fixed;
       bottom: 15px;
       left: 15px;
+      z-index: 10;
       color: #e0f7fa;
       background: rgba(0, 20, 35, 0.65);
       padding: 10px 15px;
       border-radius: 10px;
       font-size: 14px;
-      user-select: none;
+      display: none;
     }
+
+    /* Contrôles tactiles pour Téléphone */
+    #mobileControls {
+      position: fixed;
+      bottom: 18px;
+      left: 0;
+      right: 0;
+      z-index: 15;
+      padding: 0 18px;
+      display: none;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+    .touch-group {
+      display: flex;
+      gap: 12px;
+      pointer-events: auto;
+    }
+    .touch-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      background: rgba(0, 30, 50, 0.55);
+      color: white;
+      font-size: 26px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .touch-btn:active {
+      background: rgba(0, 229, 255, 0.55);
+      transform: scale(0.93);
+    }
+    #swipeHint {
+      position: fixed;
+      bottom: 94px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      color: #e0f7fa;
+      background: rgba(0, 20, 35, 0.55);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      white-space: nowrap;
+      display: none;
+    }
+
+    /* Game Over */
     #gameOver {
       position: fixed;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      background: rgba(2, 22, 38, 0.94);
+      z-index: 30;
+      width: min(90vw, 380px);
+      background: rgba(2, 22, 38, 0.95);
       color: white;
-      padding: 30px 45px;
-      border-radius: 16px;
+      padding: 26px 24px;
+      border-radius: 18px;
       text-align: center;
       display: none;
       border: 2px solid #00e5ff;
@@ -50,16 +196,21 @@
     #gameOver h2 {
       margin: 0 0 10px;
       color: #ff5252;
-      font-size: 30px;
+      font-size: 28px;
     }
     #gameOver p {
-      font-size: 18px;
+      font-size: 16px;
       margin: 8px 0;
     }
-    button {
-      margin-top: 15px;
-      padding: 12px 26px;
-      font-size: 17px;
+    .go-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+    .action-btn {
+      padding: 12px 22px;
+      font-size: 16px;
       font-weight: bold;
       border: none;
       border-radius: 10px;
@@ -67,32 +218,71 @@
       color: white;
       cursor: pointer;
     }
-    button:hover {
-      background: #40c4ff;
+    .action-btn.secondary {
+      background: #455a64;
     }
   </style>
 </head>
 <body>
 
+  <!-- Page d'accueil -->
+  <div id="startMenu">
+    <h1>⚽ CR7 Sea Runner 3D</h1>
+    <p>Kifach t7eb tal3ab el lo3ba?</p>
+    <div class="mode-buttons">
+      <button class="mode-card" onclick="selectMode('pc')">
+        <span class="mode-icon">💻</span>
+        <span class="mode-title">PC</span>
+        <span class="mode-desc">Clavier (A / D / W / S ou Flèches)</span>
+      </button>
+      <button class="mode-card" onclick="selectMode('mobile')">
+        <span class="mode-icon">📱</span>
+        <span class="mode-title">Téléphone</span>
+        <span class="mode-desc">Touch Screen (Swipe & Boutons)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- UI en jeu -->
   <div id="ui">
     <div>🪙 Coins: <b id="coins">0</b></div>
     <div>🏃 Distance: <b id="distance">0</b> m</div>
     <div>⏱️ Temps: <b id="timer">0.0</b> s</div>
   </div>
 
+  <button id="menuBtn" onclick="backToMenu()">☰ Menu</button>
+
   <div id="controls">
-    <b>Contrôles:</b> Gauche/Droite (<b>A / D</b> ou Flèches) • Saut (<b>W / ↑ / Space</b>) • Slide (<b>S / ↓</b>)
+    <b>Contrôles PC:</b> Gauche/Droite (<b>A / D</b> ou Flèches) • Saut (<b>W / ↑ / Space</b>) • Slide (<b>S / ↓</b>)
+  </div>
+
+  <div id="swipeHint">👆 Glisse (Swipe) ou utilise les boutons</div>
+
+  <div id="mobileControls">
+    <div class="touch-group">
+      <button class="touch-btn" id="btnLeft">⬅️</button>
+      <button class="touch-btn" id="btnRight">➡️</button>
+    </div>
+    <div class="touch-group">
+      <button class="touch-btn" id="btnDown">⬇️</button>
+      <button class="touch-btn" id="btnUp">⬆️</button>
+    </div>
   </div>
 
   <div id="gameOver">
     <h2>Game Over! 💥</h2>
     <p id="finalStats"></p>
-    <button onclick="resetGame()">Rejouer</button>
+    <div class="go-actions">
+      <button class="action-btn" onclick="resetGame()">Rejouer</button>
+      <button class="action-btn secondary" onclick="backToMenu()">Menu</button>
+    </div>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <script>
+    let playMode = null; // 'pc' ou 'mobile'
+
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x4fc3f7);
     scene.fog = new THREE.Fog(0x4fc3f7, 25, 105);
@@ -103,6 +293,7 @@
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     document.body.appendChild(renderer.domElement);
 
@@ -135,7 +326,7 @@
       seaBaseZ[i] = seaPosAttr.getZ(i);
     }
 
-    // 3 Pontons / passerelles fi fou9 l'b7ar bch yejri 3lihom CR7
+    // 3 Pontons / passerelles fi fou9 l'b7ar
     const dockWoodMat = new THREE.MeshStandardMaterial({ color: 0x8d6e63, roughness: 0.85 });
     const edgeMat = new THREE.MeshStandardMaterial({ color: 0x5d4037, roughness: 0.9 });
 
@@ -157,7 +348,6 @@
       scene.add(leftTrim, rightTrim);
     }
 
-    // Texture fiha ra9m 7 lel maillot
     function createNumber7Texture() {
       const canvas = document.createElement('canvas');
       canvas.width = 128;
@@ -173,7 +363,7 @@
       return new THREE.CanvasTexture(canvas);
     }
 
-    // Bna2 character CR7 low-poly bel Group
+    // Character CR7 low-poly
     const player = new THREE.Group();
     const cr7Body = new THREE.Group();
     player.add(cr7Body);
@@ -242,7 +432,7 @@
     const leftLeg = makeLeg(-0.24);
     const rightLeg = makeLeg(0.24);
 
-    // Bateau fi blaset el train (3ali w fih détails)
+    // Bateau
     function createSeaBoat() {
       const boat = new THREE.Group();
 
@@ -278,7 +468,7 @@
       return boat;
     }
 
-    // Lou7 mkaser l'wata (obstacle na99zou fou9ou)
+    // Lou7 mkaser
     function createLowBrokenWood() {
       const woodGroup = new THREE.Group();
 
@@ -309,7 +499,7 @@
       return woodGroup;
     }
 
-    // 3asfour lounou a7mer yet9at3el w y7arrek jen7anou
+    // 3asfour a7mer
     function createRedBird() {
       const birdGroup = new THREE.Group();
 
@@ -381,6 +571,97 @@
     let coins = [];
     let spawnTimer = 0;
 
+    function adjustCameraForDevice() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      if (camera.aspect < 1) {
+        // Portrait (Téléphone): n9arrbou el caméra chwaya bch el pistes ybanou mriglin
+        camera.fov = 78;
+        camera.position.set(0, 6.0, 10.2);
+      } else {
+        // Paysage / PC
+        camera.fov = 70;
+        camera.position.set(0, 5.5, 9.0);
+      }
+      camera.lookAt(0, 1.5, -10);
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    function selectMode(mode) {
+      playMode = mode;
+      document.getElementById('startMenu').style.display = 'none';
+      document.getElementById('ui').style.display = 'block';
+      document.getElementById('menuBtn').style.display = 'block';
+
+      if (mode === 'pc') {
+        document.getElementById('controls').style.display = 'block';
+        document.getElementById('mobileControls').style.display = 'none';
+        document.getElementById('swipeHint').style.display = 'none';
+      } else {
+        document.getElementById('controls').style.display = 'none';
+        document.getElementById('mobileControls').style.display = 'flex';
+        document.getElementById('swipeHint').style.display = 'block';
+      }
+
+      adjustCameraForDevice();
+      resetGame();
+    }
+
+    function backToMenu() {
+      playMode = null;
+      gameStarted = false;
+      document.getElementById('startMenu').style.display = 'flex';
+      document.getElementById('ui').style.display = 'none';
+      document.getElementById('menuBtn').style.display = 'none';
+      document.getElementById('controls').style.display = 'none';
+      document.getElementById('mobileControls').style.display = 'none';
+      document.getElementById('swipeHint').style.display = 'none';
+      document.getElementById('gameOver').style.display = 'none';
+    }
+
+    function ensureGameStarted() {
+      if (!playMode || gameOver) return;
+      if (!gameStarted) {
+        gameStarted = true;
+        startTime = Date.now();
+        document.getElementById('swipeHint').style.display = 'none';
+      }
+    }
+
+    function moveLeft() {
+      if (!playMode || gameOver) return;
+      ensureGameStarted();
+      if (currentLane > 0) {
+        currentLane--;
+        targetX = LANES[currentLane];
+      }
+    }
+
+    function moveRight() {
+      if (!playMode || gameOver) return;
+      ensureGameStarted();
+      if (currentLane < 2) {
+        currentLane++;
+        targetX = LANES[currentLane];
+      }
+    }
+
+    function triggerJump() {
+      if (!playMode || gameOver) return;
+      ensureGameStarted();
+      if (isGrounded) {
+        velocityY = jumpForce;
+        isGrounded = false;
+        endSlide();
+      }
+    }
+
+    function triggerSlide() {
+      if (!playMode || gameOver) return;
+      ensureGameStarted();
+      startSlide();
+    }
+
     function spawnRow() {
       const zPos = -95;
       const lanesOrder = [0, 1, 2].sort(() => Math.random() - 0.5);
@@ -423,32 +704,69 @@
       }
     }
 
+    // Contrôles Clavier (PC)
     window.addEventListener('keydown', (e) => {
-      if (gameOver) return;
+      if (!playMode || gameOver) return;
 
-      const validKeys = ['KeyA', 'ArrowLeft', 'KeyD', 'ArrowRight', 'KeyW', 'ArrowUp', 'Space', 'KeyS', 'ArrowDown'];
-      if (!gameStarted && validKeys.includes(e.code)) {
-        gameStarted = true;
-        startTime = Date.now();
-      }
-
-      if ((e.code === 'KeyA' || e.code === 'ArrowLeft') && currentLane > 0) {
-        currentLane--;
-        targetX = LANES[currentLane];
-      }
-      if ((e.code === 'KeyD' || e.code === 'ArrowRight') && currentLane < 2) {
-        currentLane++;
-        targetX = LANES[currentLane];
-      }
-      if ((e.code === 'KeyW' || e.code === 'ArrowUp' || e.code === 'Space') && isGrounded) {
-        velocityY = jumpForce;
-        isGrounded = false;
-        endSlide();
-      }
-      if (e.code === 'KeyS' || e.code === 'ArrowDown') {
-        startSlide();
-      }
+      if (e.code === 'KeyA' || e.code === 'ArrowLeft') moveLeft();
+      if (e.code === 'KeyD' || e.code === 'ArrowRight') moveRight();
+      if (e.code === 'KeyW' || e.code === 'ArrowUp' || e.code === 'Space') triggerJump();
+      if (e.code === 'KeyS' || e.code === 'ArrowDown') triggerSlide();
     });
+
+    // Contrôles Tactiles: Boutons Téléphone
+    function bindTouchButton(id, action) {
+      const btn = document.getElementById(id);
+      btn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        action();
+      }, { passive: false });
+      btn.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        action();
+      });
+    }
+
+    bindTouchButton('btnLeft', moveLeft);
+    bindTouchButton('btnRight', moveRight);
+    bindTouchButton('btnUp', triggerJump);
+    bindTouchButton('btnDown', triggerSlide);
+
+    // Contrôles Tactiles: Swipe sur tout l'écran
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let swipedThisTouch = false;
+
+    window.addEventListener('touchstart', (e) => {
+      if (playMode !== 'mobile' || gameOver) return;
+      if (e.target.closest('button')) return;
+      const t = e.touches[0];
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+      swipedThisTouch = false;
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      if (playMode !== 'mobile' || gameOver || swipedThisTouch) return;
+      if (e.target.closest('button')) return;
+
+      const t = e.touches[0];
+      const dx = t.clientX - touchStartX;
+      const dy = t.clientY - touchStartY;
+      const threshold = 28;
+
+      if (Math.abs(dx) > threshold || Math.abs(dy) > threshold) {
+        swipedThisTouch = true;
+        if (Math.abs(dx) > Math.abs(dy)) {
+          if (dx < 0) moveLeft();
+          else moveRight();
+        } else {
+          if (dy < 0) triggerJump();
+          else triggerSlide();
+        }
+      }
+    }, { passive: true });
 
     function startSlide() {
       if (!isSliding) {
@@ -492,6 +810,9 @@
       document.getElementById('distance').innerText = '0';
       document.getElementById('timer').innerText = '0.0';
       document.getElementById('gameOver').style.display = 'none';
+      if (playMode === 'mobile') {
+        document.getElementById('swipeHint').style.display = 'block';
+      }
     }
 
     resetGame();
@@ -508,7 +829,7 @@
       }
       seaPosAttr.needsUpdate = true;
 
-      if (!gameOver) {
+      if (playMode && !gameOver) {
         player.position.x += (targetX - player.position.x) * 0.22;
 
         velocityY += gravity;
@@ -624,11 +945,7 @@
       renderer.render(scene, camera);
     }
 
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+    window.addEventListener('resize', adjustCameraForDevice);
 
     animate();
   </script>
