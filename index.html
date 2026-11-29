@@ -446,7 +446,6 @@
       font-weight: 800;
     }
 
-    /* Small Wallet & Store section inside Menu */
     .wallet-mini-card {
       display: flex;
       align-items: center;
@@ -882,7 +881,7 @@
       <div class="side-section-title">Signed-In Coins & Store</div>
       <div class="wallet-mini-card">
         <span class="wallet-mini-label">🪙 Total Collected</span>
-        <span class="wallet-mini-amount" id="menuSignedInCoins">Locked (Sign In)</span>
+        <span class="wallet-mini-amount" id="menuSignedInCoins">Sign In Required</span>
       </div>
       <div class="wallet-mini-sub" id="menuWalletNote">Sign in with Google to track all your collected coins.</div>
       <button class="action-btn gold store-mini-btn" type="button" onclick="closeSideMenu(); openStoreModal();">🛍️ Store</button>
@@ -963,7 +962,7 @@
     </div>
     <div class="store-balance-box">
       <span>🪙 Your Signed-In Coins:</span>
-      <span style="color: var(--gold);" id="storeCoinsValue">Locked (Sign In)</span>
+      <span style="color: var(--gold);" id="storeCoinsValue">Sign In Required</span>
     </div>
     <div class="store-banner">
       🚧 <strong>Coming Soon:</strong> The Store page is planned for a future update where you can spend your saved Google account coins on skins, effects, and boosts.
@@ -1091,16 +1090,22 @@
       return String(raw).trim().slice(0, 20);
     }
 
+    function getAuthoritativeCoins() {
+      const current = Number(coinsCount) || 0;
+      const saved = Number(savedWalletCoins) || 0;
+      return currentUser ? Math.max(saved, current) : current;
+    }
+
     function syncMenuAndStoreCoinDisplays() {
       const menuCoinsEl = document.getElementById('menuSignedInCoins');
       const menuNoteEl = document.getElementById('menuWalletNote');
       const storeCoinsEl = document.getElementById('storeCoinsValue');
 
       if (currentUser) {
-        const total = Math.max(Number(savedWalletCoins) || 0, Number(coinsCount) || 0);
+        const total = getAuthoritativeCoins();
         const formatted = `${total.toLocaleString()} 🪙`;
         if (menuCoinsEl) menuCoinsEl.textContent = formatted;
-        if (menuNoteEl) menuNoteEl.textContent = 'Synced with your signed-in Google account.';
+        if (menuNoteEl) menuNoteEl.textContent = 'Saved in your Google account wallet.';
         if (storeCoinsEl) storeCoinsEl.textContent = formatted;
       } else {
         if (menuCoinsEl) menuCoinsEl.textContent = 'Sign In Required';
@@ -1140,14 +1145,16 @@
         return savedWalletCoins;
       }
 
-      if (data && typeof data.coins !== 'undefined') {
-        savedWalletCoins = Number(data.coins) || 0;
-        coinsCount = Math.max(Number(coinsCount) || 0, savedWalletCoins);
-        renderCoinsHud();
-      } else {
-        savedWalletCoins = Number(coinsCount) || 0;
-        await persistUserWalletCoins(savedWalletCoins);
-        syncMenuAndStoreCoinDisplays();
+      const dbCoins = data && typeof data.coins !== 'undefined' ? Number(data.coins) || 0 : 0;
+      const localCoins = Number(coinsCount) || 0;
+      const bestCoins = Math.max(dbCoins, localCoins);
+
+      savedWalletCoins = bestCoins;
+      coinsCount = bestCoins;
+      renderCoinsHud();
+
+      if (!data || bestCoins > dbCoins) {
+        await persistUserWalletCoins(bestCoins);
       }
 
       return savedWalletCoins;
@@ -1156,14 +1163,15 @@
     async function persistUserWalletCoins(amount) {
       if (!currentUser) return;
       const safeCoins = Math.max(0, Math.floor(Number(amount) || 0));
-      savedWalletCoins = safeCoins;
-      syncMenuAndStoreCoinDisplays();
+      savedWalletCoins = Math.max(savedWalletCoins, safeCoins);
+      coinsCount = Math.max(Number(coinsCount) || 0, savedWalletCoins);
+      renderCoinsHud();
 
       const { error } = await supabaseClient
         .from('player_wallets')
         .upsert([{
           user_id: currentUser.id,
-          coins: safeCoins,
+          coins: savedWalletCoins,
           updated_at: new Date().toISOString()
         }], { onConflict: 'user_id' });
 
@@ -1179,7 +1187,7 @@
       if (walletSyncTimer) clearTimeout(walletSyncTimer);
       walletSyncTimer = setTimeout(() => {
         persistUserWalletCoins(coinsCount);
-      }, 350);
+      }, 200);
     }
 
     function openStoreModal() {
@@ -1196,6 +1204,9 @@
     function openSideMenu() {
       closeStoreModal();
       closeLeaderboardModal();
+      if (currentUser) {
+        loadUserWalletCoins(currentUser);
+      }
       syncMenuAndStoreCoinDisplays();
       document.getElementById('sideMenuBackdrop').style.display = 'block';
       document.getElementById('sideMenuPanel').style.display = 'flex';
@@ -1395,6 +1406,12 @@
     }
 
     initAuthSession();
+
+    window.addEventListener('beforeunload', () => {
+      if (currentUser) {
+        persistUserWalletCoins(coinsCount);
+      }
+    });
 
     async function saveCurrentGameScore() {
       const statusEl = document.getElementById('saveScoreStatus');
@@ -2367,7 +2384,7 @@
       carSpawnCount = 0;
       speed = 0.38;
       distance = 0;
-      coinsCount = currentUser ? savedWalletCoins : 0;
+      coinsCount = currentUser ? Math.max(Number(savedWalletCoins) || 0, Number(coinsCount) || 0) : 0;
       score = 0;
       spawnTimer = 0;
       sidePropTimer = 0;
