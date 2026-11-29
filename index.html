@@ -93,12 +93,16 @@
       border: 1px solid rgba(255, 255, 255, 0.18);
       display: none;
     }
-    #menuBtn {
+    .top-actions {
       position: fixed;
       top: 12px;
       right: 12px;
       z-index: 10;
-      padding: 10px 15px;
+      display: none;
+      gap: 8px;
+    }
+    .top-btn {
+      padding: 10px 14px;
       font-size: 14px;
       font-weight: bold;
       border-radius: 10px;
@@ -106,7 +110,6 @@
       background: rgba(15, 23, 42, 0.82);
       color: white;
       cursor: pointer;
-      display: none;
     }
 
     /* Touch controls for Mobile */
@@ -194,6 +197,9 @@
 </head>
 <body>
 
+  <!-- Background MP3 playlist inside the 'jeux' folder -->
+  <audio id="bgMusic" preload="auto"></audio>
+
   <!-- Landing Menu -->
   <div id="startMenu">
     <h1>CR7 Rail Runner 3D</h1>
@@ -216,7 +222,10 @@
     <div>⭐ Score: <b id="score">0.00</b></div>
   </div>
 
-  <button id="menuBtn" onclick="backToMenu()">☰ Menu</button>
+  <div class="top-actions" id="topActions">
+    <button class="top-btn" id="musicBtn" onclick="toggleMusic()">🔊 Music</button>
+    <button class="top-btn" onclick="backToMenu()">☰ Menu</button>
+  </div>
 
   <div id="mobileControls">
     <div class="touch-group">
@@ -238,9 +247,63 @@
     </div>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js?v=17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js?v=20"></script>
 
   <script>
+    const bgMusic = document.getElementById('bgMusic');
+    const musicTracks = ['music.mp3', 'music2.mp3', 'music3.mp3'];
+    let lastTrackIndex = -1;
+    let musicMuted = false;
+
+    function pickRandomTrackIndex() {
+      if (musicTracks.length <= 1) return 0;
+      let nextIdx = Math.floor(Math.random() * musicTracks.length);
+      if (nextIdx === lastTrackIndex) {
+        nextIdx = (nextIdx + 1) % musicTracks.length;
+      }
+      lastTrackIndex = nextIdx;
+      return nextIdx;
+    }
+
+    function playRandomMp3Music() {
+      if (musicMuted || !bgMusic) return;
+      const chosenIdx = pickRandomTrackIndex();
+      bgMusic.src = musicTracks[chosenIdx];
+      bgMusic.muted = false;
+      bgMusic.currentTime = 0;
+      bgMusic.play().catch(() => {});
+    }
+
+    bgMusic.addEventListener('ended', () => {
+      if (!musicMuted && gameStarted && !gameOver) {
+        playRandomMp3Music();
+      }
+    });
+
+    function stopMp3Music() {
+      if (!bgMusic) return;
+      bgMusic.pause();
+      bgMusic.currentTime = 0;
+    }
+
+    function toggleMusic() {
+      musicMuted = !musicMuted;
+      const btn = document.getElementById('musicBtn');
+      btn.innerText = musicMuted ? '🔇 Mute' : '🔊 Music';
+      if (musicMuted) {
+        bgMusic.muted = true;
+      } else {
+        bgMusic.muted = false;
+        if (gameStarted && !gameOver) {
+          if (!bgMusic.src) {
+            playRandomMp3Music();
+          } else {
+            bgMusic.play().catch(() => {});
+          }
+        }
+      }
+    }
+
     let playMode = null; // 'pc' or 'mobile'
 
     const scene = new THREE.Scene();
@@ -738,7 +801,7 @@
       playMode = mode;
       document.getElementById('startMenu').style.display = 'none';
       document.getElementById('ui').style.display = 'block';
-      document.getElementById('menuBtn').style.display = 'block';
+      document.getElementById('topActions').style.display = 'flex';
 
       if (mode === 'pc') {
         document.getElementById('mobileControls').style.display = 'none';
@@ -751,11 +814,12 @@
     }
 
     function backToMenu() {
+      stopMp3Music();
       playMode = null;
       gameStarted = false;
       document.getElementById('startMenu').style.display = 'flex';
       document.getElementById('ui').style.display = 'none';
-      document.getElementById('menuBtn').style.display = 'none';
+      document.getElementById('topActions').style.display = 'none';
       document.getElementById('mobileControls').style.display = 'none';
       document.getElementById('gameOver').style.display = 'none';
     }
@@ -765,6 +829,7 @@
       if (!gameStarted) {
         gameStarted = true;
         startTime = Date.now();
+        playRandomMp3Music();
       }
     }
 
@@ -931,6 +996,7 @@
     }
 
     function resetGame() {
+      stopMp3Music();
       obstacles.forEach(o => scene.remove(o.mesh));
       coins.forEach(c => scene.remove(c));
       sideProps.forEach(p => scene.remove(p));
@@ -1065,6 +1131,7 @@
             const obsBox = new THREE.Box3().setFromObject(obs.mesh);
             if (playerBox.intersectsBox(obsBox)) {
               gameOver = true;
+              stopMp3Music();
               const finalElapsedSec = (Date.now() - startTime) / 1000;
               const finalScore = computeScore(finalElapsedSec, distance, coinsCount);
               document.getElementById('finalStats').innerText =
