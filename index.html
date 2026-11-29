@@ -278,7 +278,7 @@
     </div>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js?v=3"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js?v=4"></script>
 
   <script>
     let playMode = null; // 'pc' or 'mobile'
@@ -552,8 +552,9 @@
     let currentLane = 1;
     let targetX = LANES[currentLane];
     let velocityY = 0;
-    const gravity = -0.022;
-    const jumpForce = 0.42;
+    const gravity = -0.024;
+    const jumpForce = 0.33;
+    const slideDuration = 20;
     let isGrounded = true;
     let isSliding = false;
     let slideTimer = 0;
@@ -775,7 +776,7 @@
       if (!isGrounded) {
         velocityY = -0.35;
       }
-      slideTimer = 35;
+      slideTimer = slideDuration;
     }
 
     function endSlide() {
