@@ -1,0 +1,21 @@
+{
+  "name": "3D Rail Runner - CR7",
+  "short_name": "CR7 Runner",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1322",
+  "theme_color": "#0b1322",
+  "icons": [
+    {
+      "src": "cr7-classic.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "cr7-classic.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
