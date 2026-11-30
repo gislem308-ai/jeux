@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>3D Rail Runner - CR7</title>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0b1322" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -2138,33 +2136,97 @@
         ? pseudoInput.value.trim().slice(0, 20)
         : (googleName || 'CR7_Fan');
       const finalScore = Number(lastFinalScore) || Number(score) || 0;
+      const totalAccountCoins = getTotalAccountCoins();
       const modeValue = playMode || 'pc';
 
-      statusEl.textContent = 'Saving to Leaderboard...';
+      statusEl.style.color = '#38bdf8';
+      statusEl.textContent = 'Checking your high score...';
 
-      const payload = {
-        user_id: currentUser.id,
-        player_name: playerName,
-        score: finalScore,
-        coins: getTotalAccountCoins(),
-        mode: modeValue
-      };
-
-      const { error } = await supabaseClient
+      const { data: existingRows, error: fetchError } = await supabaseClient
         .from('scores')
-        .insert([payload]);
+        .select('id, score, coins')
+        .eq('user_id', currentUser.id)
+        .order('score', { ascending: false })
+        .limit(1);
 
-      if (error) {
-        console.error('Supabase insert error:', error);
-        statusEl.textContent = 'Error: ' + error.message;
-        showToast('Could not save score.', '#ef4444');
+      if (fetchError) {
+        console.error('Supabase score check error:', fetchError);
+        statusEl.style.color = '#f87171';
+        statusEl.textContent = 'Error: ' + fetchError.message;
+        showToast('Could not check high score.', '#ef4444');
         return;
+      }
+
+      const bestExistingRow = existingRows && existingRows.length > 0 ? existingRows[0] : null;
+      const bestExistingScore = bestExistingRow ? Number(bestExistingRow.score) || 0 : 0;
+
+      if (bestExistingRow && finalScore <= bestExistingScore) {
+        const bestCoins = Math.max(Number(bestExistingRow.coins) || 0, totalAccountCoins);
+        if (bestCoins !== Number(bestExistingRow.coins || 0)) {
+          await supabaseClient
+            .from('scores')
+            .update({
+              player_name: playerName,
+              coins: bestCoins,
+              mode: modeValue
+            })
+            .eq('id', bestExistingRow.id);
+        }
+
+        currentRunSaved = true;
+        syncSaveScoreAccessUI();
+        statusEl.style.color = '#fbbf24';
+        statusEl.textContent = `High Score stays ${bestExistingScore.toFixed(2)} ⭐ (this run: ${finalScore.toFixed(2)}).`;
+        showToast(`High score stays ${bestExistingScore.toFixed(2)} ⭐`, '#fbbf24');
+        return;
+      }
+
+      statusEl.style.color = '#38bdf8';
+      statusEl.textContent = 'Saving new High Score to Leaderboard...';
+
+      if (bestExistingRow) {
+        const { error: updateError } = await supabaseClient
+          .from('scores')
+          .update({
+            player_name: playerName,
+            score: finalScore,
+            coins: totalAccountCoins,
+            mode: modeValue
+          })
+          .eq('id', bestExistingRow.id);
+
+        if (updateError) {
+          console.error('Supabase update error:', updateError);
+          statusEl.style.color = '#f87171';
+          statusEl.textContent = 'Error: ' + updateError.message;
+          showToast('Could not update high score.', '#ef4444');
+          return;
+        }
+      } else {
+        const { error: insertError } = await supabaseClient
+          .from('scores')
+          .insert([{
+            user_id: currentUser.id,
+            player_name: playerName,
+            score: finalScore,
+            coins: totalAccountCoins,
+            mode: modeValue
+          }]);
+
+        if (insertError) {
+          console.error('Supabase insert error:', insertError);
+          statusEl.style.color = '#f87171';
+          statusEl.textContent = 'Error: ' + insertError.message;
+          showToast('Could not save score.', '#ef4444');
+          return;
+        }
       }
 
       currentRunSaved = true;
       syncSaveScoreAccessUI();
-      statusEl.textContent = 'Score saved to Leaderboard!';
-      showToast('Score saved to Leaderboard!', '#4ade80');
+      statusEl.style.color = '#4ade80';
+      statusEl.textContent = `New High Score saved: ${finalScore.toFixed(2)} ⭐!`;
+      showToast('New High Score saved!', '#4ade80');
     }
 
     async function openLeaderboardModal() {
@@ -2180,9 +2242,9 @@
 
       const { data, error } = await supabaseClient
         .from('scores')
-        .select('player_name, score, coins, mode, created_at')
+        .select('user_id, player_name, score, coins, mode, created_at')
         .order('score', { ascending: false })
-        .limit(10);
+        .limit(50);
 
       if (error) {
         console.error('Supabase select error:', error);
@@ -2196,7 +2258,17 @@
         return;
       }
 
-      tbody.innerHTML = data.map((row, idx) => {
+      const seenPlayers = new Set();
+      const uniqueTopScores = [];
+      for (const row of data) {
+        const key = row.user_id || String(row.player_name || '').trim().toLowerCase();
+        if (!key || seenPlayers.has(key)) continue;
+        seenPlayers.add(key);
+        uniqueTopScores.push(row);
+        if (uniqueTopScores.length >= 10) break;
+      }
+
+      tbody.innerHTML = uniqueTopScores.map((row, idx) => {
         const medal = idx === 0 ? '🥇 ' : idx === 1 ? '🥈 ' : idx === 2 ? '🥉 ' : '';
         const rowScore = Number(row.score) || 0;
         const rowStars = calculateGreenStarsFromScore(rowScore);
