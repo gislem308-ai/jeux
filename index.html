@@ -1104,7 +1104,7 @@
 
   <div class="top-actions" id="topActions">
     <button class="top-btn" type="button" onclick="returnToLobby()">🏠 Hub</button>
-    <button class="top-btn" type="button" onclick="openSideMenu()">☰ Menu</button>
+    <button class="top-btn" onclick="openSideMenu()">☰ Menu</button>
   </div>
 
   <div id="sideMenuBackdrop" onclick="closeSideMenu()"></div>
@@ -1194,7 +1194,7 @@
       <button class="action-btn" onclick="resetGame()">Play Again</button>
       <button class="action-btn secondary" type="button" onclick="returnToLobby()">🏠 Hub</button>
       <button class="action-btn gold" type="button" onclick="openLeaderboardModal()">🏆 Leaderboard</button>
-      <button class="action-btn secondary" type="button" onclick="openSideMenu()">☰ Menu</button>
+      <button class="action-btn secondary" onclick="openSideMenu()">☰ Menu</button>
     </div>
   </div>
 
@@ -1251,8 +1251,7 @@
     const COIN_MULT_PER_BOOST = 0.025;
 
     function getCleanAppUrlWithVersion() {
-      const baseUrl = window.location.origin + window.location.pathname;
-      return `${baseUrl}${CACHE_BUSTER}`;
+      return window.location.origin + window.location.pathname;
     }
 
     // ================= CHARACTERS REGISTRY =================
@@ -2082,9 +2081,11 @@
         hudUserLine.textContent = `Account: ${displayName}`;
         sideAuthNote.textContent = `Signed in as ${currentUser.email || displayName}. Coins & stars saved.`;
 
+        const pendingRunCoins = runCoinsEarned;
+        runCoinsEarned = 0;
         await loadUserWalletCoins(currentUser);
-        if (runCoinsEarned > 0) {
-          await addCoinsToUserWallet(runCoinsEarned);
+        if (pendingRunCoins > 0) {
+          await addCoinsToUserWallet(pendingRunCoins);
         }
       } else {
         savedWalletCoins = 0;
