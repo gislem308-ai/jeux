@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>3D Rail Runner - CR7</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b1322" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -1553,10 +1555,41 @@
       syncMenuCoinDisplays();
     }
 
+    function getLocalWalletKey(userId) {
+      return `railRunnerWallet_${userId}`;
+    }
+
+    function readLocalWallet(userId) {
+      if (!userId) return { coins: 0, greenStars: 0 };
+      try {
+        const raw = localStorage.getItem(getLocalWalletKey(userId));
+        if (!raw) return { coins: 0, greenStars: 0 };
+        const parsed = JSON.parse(raw);
+        return {
+          coins: Math.max(0, Math.floor(Number(parsed.coins) || 0)),
+          greenStars: Math.max(0, Math.floor(Number(parsed.greenStars) || 0))
+        };
+      } catch (_e) {
+        return { coins: 0, greenStars: 0 };
+      }
+    }
+
+    function writeLocalWallet(userId, coinsVal, starsVal) {
+      if (!userId) return;
+      try {
+        localStorage.setItem(getLocalWalletKey(userId), JSON.stringify({
+          coins: Math.max(0, Math.floor(Number(coinsVal) || 0)),
+          greenStars: Math.max(0, Math.floor(Number(starsVal) || 0))
+        }));
+      } catch (_e) {}
+    }
+
     async function saveWalletStateToSupabase(coinsVal, starsVal) {
       if (!currentUser) return;
       const cleanCoins = Math.max(0, Math.floor(Number(coinsVal) || 0));
       const cleanStars = Math.max(0, Math.floor(Number(starsVal) || 0));
+
+      writeLocalWallet(currentUser.id, cleanCoins, cleanStars);
 
       const { error } = await supabaseClient
         .from('player_wallets')
@@ -1580,6 +1613,8 @@
         return 0;
       }
 
+      const localBackup = readLocalWallet(user.id);
+
       const { data, error } = await supabaseClient
         .from('player_wallets')
         .select('coins, green_stars')
@@ -1588,16 +1623,26 @@
 
       if (error) {
         console.error('Wallet load error:', error);
+        savedWalletCoins = Math.max(savedWalletCoins, localBackup.coins);
+        savedWalletGreenStars = Math.max(savedWalletGreenStars, localBackup.greenStars);
         syncMenuCoinDisplays();
+        renderCoinsHud();
         return savedWalletCoins;
       }
 
       if (data) {
-        savedWalletCoins = Math.max(0, Math.floor(Number(data.coins) || 0));
-        savedWalletGreenStars = Math.max(0, Math.floor(Number(data.green_stars) || 0));
+        const dbCoins = Math.max(0, Math.floor(Number(data.coins) || 0));
+        const dbStars = Math.max(0, Math.floor(Number(data.green_stars) || 0));
+        savedWalletCoins = Math.max(dbCoins, localBackup.coins);
+        savedWalletGreenStars = Math.max(dbStars, localBackup.greenStars);
+        if (savedWalletCoins !== dbCoins || savedWalletGreenStars !== dbStars) {
+          await saveWalletStateToSupabase(savedWalletCoins, savedWalletGreenStars);
+        } else {
+          writeLocalWallet(user.id, savedWalletCoins, savedWalletGreenStars);
+        }
       } else {
-        savedWalletCoins = Math.max(0, Math.floor(Number(savedWalletCoins) || 0));
-        savedWalletGreenStars = Math.max(0, Math.floor(Number(savedWalletGreenStars) || 0));
+        savedWalletCoins = Math.max(0, Math.floor(Number(savedWalletCoins) || 0), localBackup.coins);
+        savedWalletGreenStars = Math.max(0, Math.floor(Number(savedWalletGreenStars) || 0), localBackup.greenStars);
         await saveWalletStateToSupabase(savedWalletCoins, savedWalletGreenStars);
       }
 
@@ -1612,6 +1657,7 @@
       if (!currentUser || addAmount === 0) return;
 
       savedWalletCoins = Math.max(0, savedWalletCoins + addAmount);
+      writeLocalWallet(currentUser.id, savedWalletCoins, getTotalGreenStars());
       pendingCoinDelta += addAmount;
       syncMenuCoinDisplays();
 
@@ -1664,6 +1710,7 @@
 
           savedWalletCoins = updatedTotal;
           savedWalletGreenStars = updatedStars;
+          writeLocalWallet(currentUser.id, savedWalletCoins, savedWalletGreenStars);
           renderCoinsHud();
         }
       })().finally(() => {
