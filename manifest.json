@@ -1,21 +1,25 @@
 {
   "name": "3D Rail Runner - CR7",
   "short_name": "CR7 Runner",
+  "description": "3D endless rail runner game with coins, green stars, boosts, and leaderboard.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#0b1322",
   "theme_color": "#0b1322",
   "icons": [
     {
-      "src": "cr7-classic.jpg",
+      "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/jpeg"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
-      "src": "cr7-classic.jpg",
+      "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
