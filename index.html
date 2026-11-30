@@ -1236,6 +1236,7 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <script>
     // ================= SUPABASE CONFIG =================
     const SUPABASE_URL = 'https://lurndwnfzjvgoaqnbemw.supabase.co';
@@ -2516,130 +2517,302 @@
       }
     }
 
-    function createBackJerseyTexture(charConfig) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 256;
-      canvas.height = 256;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = charConfig.canvasBg || '#c62828';
-      ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 6;
-      ctx.strokeRect(10, 10, 236, 236);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 50px Arial';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('CR7', 128, 76);
-      ctx.font = 'bold 116px Arial';
-      ctx.fillText(charConfig.numberText || '7', 128, 174);
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.needsUpdate = true;
-      return tex;
-    }
+    // =====================================================================
+    //  PLAYER : uniquement boy.glb  (aucun rig de secours, aucun cube)
+    // =====================================================================
+    const BOY_MODEL_URL = 'boy.glb?v=20261130'; // change ?v=... pour forcer le rechargement du modèle
+    const BOY_TARGET_HEIGHT = 2.1;              // hauteur dans le jeu (= hitbox : 2 x 1.05)
+    const BOY_YAW = Math.PI;                    // boy.glb regarde vers +Z : demi-tour pour courir vers -Z (dos à la caméra)
+    const SLIDE_PITCH = Math.PI / 2;            // inclinaison pendant la glissade
 
-    const player = new THREE.Group();
-    const cr7Body = new THREE.Group();
-    player.add(cr7Body);
+    const player = new THREE.Group();           // position logique : x = voie, y = saut
+    const boyPivot = new THREE.Group();         // pivot d'animation, placé aux pieds du garçon
+    player.add(boyPivot);
     scene.add(player);
 
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xd99b66, roughness: 0.65 });
-    const jerseyMat = new THREE.MeshStandardMaterial({ color: 0xc62828, roughness: 0.55 });
-    const whiteTrimMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
-    const hairMat = new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.8 });
-    const shoeMat = new THREE.MeshStandardMaterial({ color: 0xffd400, roughness: 0.45 });
-    const soleMat = new THREE.MeshStandardMaterial({ color: 0xf5f5f5, roughness: 0.7 });
-    const backJerseyMat = new THREE.MeshBasicMaterial({
-      map: createBackJerseyTexture(getSelectedCharacter()),
-      polygonOffset: true,
-      polygonOffsetFactor: -1,
-      polygonOffsetUnits: -1
-    });
+    let boyModel = null;
+    let boyLoading = false;
+    let boyHalfDepth = 0.2;                     // demi-épaisseur du modèle (calculée au chargement)
+    let boyScale = 1;                           // échelle appliquée au modèle (calculée au chargement)
+    const boyPose = { pitch: 0, roll: 0, yaw: 0, run: 0 };
+    let boyBones = null;                        // squelette créé en code (le GLB n'en a pas)
+    const boyJoint = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; // angles lissés : hancheA, genouA, hancheB, genouB, épauleA, coudeA, épauleB, coudeB, chevilleA, chevilleB
 
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.02, 0.54), jerseyMat);
-    torso.position.y = 1.16;
-    torso.castShadow = true;
-    cr7Body.add(torso);
-
-    const collar = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.08, 0.56), whiteTrimMat);
-    collar.position.y = 1.67;
-    cr7Body.add(collar);
-
-    const backPrint = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.84), backJerseyMat);
-    backPrint.position.set(0, 1.17, 0.285);
-    backPrint.rotation.y = Math.PI;
-    cr7Body.add(backPrint);
-
-    const headGroup = new THREE.Group();
-    headGroup.position.set(0, 2.02, 0);
-    cr7Body.add(headGroup);
-
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 0.62), skinMat);
-    head.castShadow = true;
-    headGroup.add(head);
-
-    const hair = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.24, 0.66), hairMat);
-    hair.position.set(0, 0.32, 0);
-    hair.castShadow = true;
-    headGroup.add(hair);
-
-    const hairSpike = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.14, 0.22), hairMat);
-    hairSpike.position.set(0, 0.44, -0.14);
-    headGroup.add(hairSpike);
-
-    function makeArm(xPos) {
-      const pivot = new THREE.Group();
-      pivot.position.set(xPos, 1.58, 0);
-      const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.26, 0.3), jerseyMat);
-      sleeve.position.y = -0.12;
-      sleeve.castShadow = true;
-      const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.05, 0.31), whiteTrimMat);
-      cuff.position.y = -0.24;
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.56, 0.25), skinMat);
-      arm.position.y = -0.44;
-      arm.castShadow = true;
-      pivot.add(sleeve, cuff, arm);
-      cr7Body.add(pivot);
-      return pivot;
-    }
-
-    const leftArm = makeArm(-0.64);
-    const rightArm = makeArm(0.64);
-
-    function makeLeg(xPos) {
-      const pivot = new THREE.Group();
-      pivot.position.set(xPos, 0.66, 0);
-      const shortMesh = new THREE.Mesh(new THREE.BoxGeometry(0.37, 0.26, 0.42), jerseyMat);
-      shortMesh.position.y = -0.1;
-      shortMesh.castShadow = true;
-      const sockMesh = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.46, 0.28), jerseyMat);
-      sockMesh.position.y = -0.42;
-      sockMesh.castShadow = true;
-      const shoeMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.5), shoeMat);
-      shoeMesh.position.set(0, -0.61, -0.08);
-      shoeMesh.castShadow = true;
-      const soleMesh = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.06, 0.52), soleMat);
-      soleMesh.position.set(0, -0.67, -0.08);
-      pivot.add(shortMesh, sockMesh, shoeMesh, soleMesh);
-      cr7Body.add(pivot);
-      return pivot;
-    }
-
-    const leftLeg = makeLeg(-0.24);
-    const rightLeg = makeLeg(0.24);
-
-    function applyCharacterAppearance(charConfig) {
-      if (!charConfig) return;
-      jerseyMat.color.setHex(charConfig.jerseyHex);
-      shoeMat.color.setHex(charConfig.bootHex);
-      if (backJerseyMat.map) {
-        backJerseyMat.map.dispose();
+    function showModelError(message) {
+      console.error('[boy.glb] ' + message);
+      let el = document.getElementById('boyModelError');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'boyModelError';
+        el.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:9999;' +
+          'max-width:90vw;padding:10px 16px;border-radius:12px;background:rgba(185,28,28,.95);color:#fff;' +
+          'font:600 13px/1.4 "Segoe UI",Arial,sans-serif;text-align:center;pointer-events:none';
+        document.body.appendChild(el);
       }
-      backJerseyMat.map = createBackJerseyTexture(charConfig);
-      backJerseyMat.needsUpdate = true;
+      el.textContent = message;
     }
 
-    applyCharacterAppearance(getSelectedCharacter());
+    // ---------- Squelette créé en code (positions dans l'espace d'origine de boy.glb : 1.3 de haut, visage vers +Z) ----------
+    // 0 root | 1 hancheA 2 genouA | 3 hancheB 4 genouB | 5 épauleA 6 coudeA | 7 épauleB 8 coudeB | 9 chevilleA 10 chevilleB   (A : x > 0, B : x < 0)
+    const BOY_RIG = {
+      hip:      { x: 0.075, y: 0.56, z: -0.03  },
+      knee:     { x: 0.078, y: 0.28, z: -0.065 },
+      shoulder: { x: 0.13,  y: 0.90, z: -0.06  },
+      elbow:    { x: 0.145, y: 0.65, z: -0.055 },
+      ankle:    { x: 0.08,  y: 0.10, z: -0.06  }
+    };
+
+    function smooth(e0, e1, v) {
+      let t = (v - e0) / (e1 - e0);
+      t = t < 0 ? 0 : (t > 1 ? 1 : t);
+      return t * t * (3 - 2 * t);
+    }
+
+    // Poids de skinning calculés d'après la position de chaque sommet (bras = tubes séparés du torse, jambes = sous la ceinture)
+    function computeBoyWeights(attr) {
+      const count = attr.count;
+      const idx = new Uint16Array(count * 4);
+      const wgt = new Float32Array(count * 4);
+      for (let i = 0; i < count; i++) {
+        const x = attr.getX(i), y = attr.getY(i);
+        const wArm = smooth(0.105, 0.116, Math.abs(x)) * smooth(0.97, 0.88, y) * smooth(0.33, 0.38, y);
+        const wLeg = smooth(0.60, 0.52, y) * (1 - wArm);
+        const legSide = smooth(-0.015, 0.015, x);            // 1 : côté A, 0 : côté B
+        const wLegA = wLeg * legSide, wLegB = wLeg * (1 - legSide);
+        const tKnee = smooth(0.33, 0.23, y), tElbow = smooth(0.70, 0.60, y), tAnkle = smooth(0.14, 0.09, y);
+        const lowA = wLegA * tKnee, lowB = wLegB * tKnee;
+        const armA = x >= 0;
+
+        const inf = [
+          [1, wLegA * (1 - tKnee)], [2, lowA * (1 - tAnkle)], [9, lowA * tAnkle],
+          [3, wLegB * (1 - tKnee)], [4, lowB * (1 - tAnkle)], [10, lowB * tAnkle],
+          [armA ? 5 : 7, wArm * (1 - tElbow)], [armA ? 6 : 8, wArm * tElbow]
+        ].filter((e) => e[1] > 1e-4);
+        let sum = 0;
+        inf.forEach((e) => { sum += e[1]; });
+        inf.push([0, Math.max(0, 1 - sum)]);
+        inf.sort((a, b) => b[1] - a[1]);
+        const top = inf.slice(0, 4);
+        let tot = 0;
+        top.forEach((e) => { tot += e[1]; });
+        for (let k = 0; k < 4; k++) {
+          idx[i * 4 + k] = top[k] ? top[k][0] : 0;
+          wgt[i * 4 + k] = top[k] ? top[k][1] / tot : 0;
+        }
+      }
+      return { idx, wgt };
+    }
+
+    // Remplace le Mesh du GLB par un SkinnedMesh + 9 os. À appeler APRÈS la mise à l'échelle / au recentrage.
+    function buildBoyRig(model) {
+      let mesh = null;
+      model.traverse((o) => { if (!mesh && o.isMesh) mesh = o; });
+      if (!mesh) return null;
+
+      const geo = mesh.geometry;
+      const w = computeBoyWeights(geo.attributes.position);
+      geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(w.idx, 4));
+      geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(w.wgt, 4));
+
+      const mat = mesh.material;
+      mat.skinning = true;                       // obligatoire avec Three r128
+      mat.needsUpdate = true;
+
+      const skinned = new THREE.SkinnedMesh(geo, mat);
+      skinned.name = mesh.name || 'Boy';
+      skinned.position.copy(mesh.position);
+      skinned.quaternion.copy(mesh.quaternion);
+      skinned.scale.copy(mesh.scale);
+      skinned.castShadow = true;
+      skinned.receiveShadow = false;
+      skinned.frustumCulled = false;
+      const parent = mesh.parent;
+      parent.add(skinned);
+      parent.remove(mesh);
+
+      const R = BOY_RIG;
+      const mir = (d, sx) => ({ x: d.x * sx, y: d.y, z: d.z });
+      const defs = [   // [index, nom, pivot, index du parent]
+        [1, 'hipA',  mir(R.hip, 1),       0], [2, 'kneeA', mir(R.knee, 1),      1],
+        [3, 'hipB',  mir(R.hip, -1),      0], [4, 'kneeB', mir(R.knee, -1),     3],
+        [5, 'shA',   mir(R.shoulder, 1),  0], [6, 'elA',   mir(R.elbow, 1),     5],
+        [7, 'shB',   mir(R.shoulder, -1), 0], [8, 'elB',   mir(R.elbow, -1),    7],
+        [9, 'ankleA', mir(R.ankle, 1),    2], [10, 'ankleB', mir(R.ankle, -1),  4]
+      ];
+      const bones = [new THREE.Bone()];
+      bones[0].name = 'boy_root';
+      const pivots = [{ x: 0, y: 0, z: 0 }];
+      defs.forEach(([i, name, pv, par]) => {
+        const b = new THREE.Bone();
+        b.name = 'boy_' + name;
+        b.position.set(pv.x - pivots[par].x, pv.y - pivots[par].y, pv.z - pivots[par].z);
+        pivots[i] = pv;
+        bones[i] = b;
+        bones[par].add(b);
+      });
+      skinned.add(bones[0]);
+      skinned.updateMatrixWorld(true);
+      skinned.bind(new THREE.Skeleton(bones));
+      return bones;
+    }
+
+    function loadBoyModel() {
+      if (boyModel || boyLoading) return;       // jamais de double chargement
+      boyLoading = true;
+
+      if (!THREE.GLTFLoader) {
+        boyLoading = false;
+        showModelError('GLTFLoader introuvable : vérifie la balise <script> de GLTFLoader.js.');
+        return;
+      }
+
+      new THREE.GLTFLoader().load(
+        BOY_MODEL_URL,
+        (gltf) => {
+          boyLoading = false;
+          if (boyModel) return;
+
+          const model = gltf.scene;
+          model.name = 'BoyModel';
+          model.rotation.set(0, BOY_YAW, 0);
+          model.traverse((o) => {
+            if (o.isMesh) {
+              o.castShadow = true;
+              o.receiveShadow = false;
+              o.frustumCulled = false;
+            }
+          });
+
+          // 1) mise à l'échelle sur la hauteur voulue
+          model.updateMatrixWorld(true);
+          const box = new THREE.Box3().setFromObject(model);
+          const size = box.getSize(new THREE.Vector3());
+          model.scale.multiplyScalar(BOY_TARGET_HEIGHT / size.y);
+          boyScale = model.scale.x;
+
+          // 2) pieds à y = 0, centré en x / z sur le pivot
+          model.updateMatrixWorld(true);
+          box.setFromObject(model);
+          const center = box.getCenter(new THREE.Vector3());
+          model.position.x -= center.x;
+          model.position.z -= center.z;
+          model.position.y -= box.min.y;
+          model.updateMatrixWorld(true);
+          box.setFromObject(model);
+          boyHalfDepth = (box.max.z - box.min.z) / 2;
+          boyBones = buildBoyRig(model);
+
+          boyPivot.clear();                     // le pivot ne contient QUE le modèle
+          boyPivot.add(model);
+          boyModel = model;
+          window.auditPlayer();
+        },
+        undefined,
+        (err) => {
+          boyLoading = false;
+          console.error(err);
+          showModelError('boy.glb introuvable ou bloqué. Lance le jeu via un serveur local (Live Server), pas en double-cliquant sur index.html.');
+        }
+      );
+    }
+
+    // Diagnostic : tape auditPlayer() dans la console du navigateur
+    window.auditPlayer = function () {
+      const boys = [];
+      scene.traverse((o) => { if (o.name === 'BoyModel') boys.push(o); });
+      const meshes = [];
+      player.traverse((o) => { if (o.isMesh) meshes.push(o.name || '(sans nom)'); });
+      const feet = new THREE.Box3().setFromObject(player).min.y;
+      const info = {
+        'modèles boy dans la scène (attendu : 1)': boys.length,
+        'meshes sous player (attendu : seulement ceux du GLB)': meshes.join(', ') || '(aucun)',
+        'canvas dans la page (attendu : 1)': document.querySelectorAll('canvas').length,
+        'y des pieds (attendu : ~0 au sol)': Number(feet.toFixed(3))
+      };
+      console.log('[auditPlayer]', info);
+      return info;
+    };
+
+    // Animation procédurale : le GLB n'a pas d'animation intégrée, on pilote le squelette créé en code
+    const damp = (cur, target, rate, dt) => cur + (target - cur) * (1 - Math.exp(-rate * dt));
+    // Hauteur du point le plus bas du corps pendant la foulée (mesurée sur le vrai modèle), pour garder le pied d'appui sur le sol
+    const BOY_GAIT_GROUND = [0.0087, -0.0305, -0.0099, -0.0051, 0.0003];
+    const RUN_CADENCE = 0.45;   // vitesse du cycle de foulée (plus petit = foulée plus lente)
+    //                                  hancheA genouA hancheB genouB épauleA coudeA épauleB coudeB chevA chevB
+    const BOY_POSE_IDLE  = [0,     0,    0,     0,    0,      0,     0,      0,     0,    0];
+    const BOY_POSE_JUMP  = [-0.6,  0.9,  0.35,  0.3,  -0.9,   -0.5,  -0.9,   -0.5,  0.3,  0.2];
+    const BOY_POSE_SLIDE = [-0.15, 0,    -0.15, 0,    -0.35,  -0.1,  -0.35,  -0.1,  0,    0];
+
+    // Foulée de course (angles en radians, rotation.x négative = vers l'avant pour hanche / épaule)
+    function legGait(ph) {
+      const sp = Math.sin(ph), cp = Math.cos(ph);
+      return [
+        -(0.12 + 0.55 * sp),                                                        // hanche : plus de flexion que d'extension
+        0.20 + 1.25 * Math.pow(Math.max(0, cp), 1.3) + 0.25 * Math.max(0, -cp),     // genou : fléchi au passage, léger amorti en appui
+        0.15 - 0.40 * sp                                                            // cheville : pointe vers le bas à la poussée
+      ];
+    }
+    function armGait(ph) {                                                          // bras en opposition avec la jambe du même côté
+      const sp = Math.sin(ph);
+      return [-0.10 + 0.60 * sp, -(1.30 - 0.25 * sp)];                              // épaule, coude (~90°)
+    }
+
+    function updateBoyAnimation(dt, stepFactor) {
+      const dx = THREE.MathUtils.clamp((targetX - player.position.x) / 2.5, -1, 1);
+      const running = gameStarted && isGrounded && !isSliding;
+
+      // --- corps entier : inclinaison / virage / glissade ---
+      let tPitch = 0;
+      if (isSliding) tPitch = SLIDE_PITCH;
+      else if (!isGrounded) tPitch = -0.12 * THREE.MathUtils.clamp(velocityY / jumpForce, -1, 1);
+      else if (gameStarted) tPitch = -0.14;
+
+      const lean = isSliding ? 0 : 1;
+      boyPose.pitch = damp(boyPose.pitch, tPitch, isSliding ? 0.40 : 0.25, dt);
+      boyPose.roll  = damp(boyPose.roll, -dx * 0.30 * lean, 0.25, dt);
+      boyPose.yaw   = damp(boyPose.yaw,  -dx * 0.45 * lean, 0.25, dt);
+      boyPose.run   = damp(boyPose.run, running ? 1 : 0, 0.20, dt);
+
+      if (running) runCycle += stepFactor * RUN_CADENCE;
+      const s = Math.sin(runCycle);
+      const wobbleRoll = s * 0.05 * boyPose.run;
+      const wobbleYaw  = s * 0.07 * boyPose.run;
+      const g = BOY_GAIT_GROUND;
+      const lowest = g[0] + g[1] * Math.cos(2 * runCycle) + g[2] * Math.sin(2 * runCycle) + g[3] * Math.cos(4 * runCycle) + g[4] * Math.sin(4 * runCycle);
+      const bob  = (-lowest * boyScale + 0.05 * s * s) * boyPose.run;      // pied d'appui au sol + petite phase de vol
+      const idle = gameStarted ? 0 : (Math.sin(animTime * 2) + 1) * 0.012;  // respiration à l'arrêt
+
+      boyPivot.rotation.set(boyPose.pitch, boyPose.yaw + wobbleYaw, boyPose.roll + wobbleRoll, 'YXZ');
+      boyPivot.position.y = bob + idle + boyHalfDepth * Math.abs(Math.sin(boyPose.pitch));
+
+      // --- membres : cycle de course (jambes et bras en opposition, genoux et coudes pliés) ---
+      if (!boyBones) return;
+      const lA = legGait(runCycle), lB = legGait(runCycle + Math.PI);
+      const aA = armGait(runCycle), aB = armGait(runCycle + Math.PI);
+      const osc = [lA[0], lA[1], lB[0], lB[1], aA[0], aA[1], aB[0], aB[1], lA[2], lB[2]];
+      const tgt = isSliding ? BOY_POSE_SLIDE : (!isGrounded ? BOY_POSE_JUMP : BOY_POSE_IDLE);
+      for (let k = 0; k < 10; k++) {
+        boyJoint[k] = damp(boyJoint[k], tgt[k], 0.25, dt);
+        boyBones[k + 1].rotation.x = boyJoint[k] * (1 - boyPose.run) + osc[k] * boyPose.run;
+      }
+    }
+
+    function resetBoyPose() {
+      boyPose.pitch = boyPose.roll = boyPose.yaw = boyPose.run = 0;
+      runCycle = 0;
+      boyPivot.rotation.set(0, 0, 0);
+      boyPivot.position.set(0, 0, 0);
+      for (let k = 0; k < 10; k++) {
+        boyJoint[k] = 0;
+        if (boyBones) boyBones[k + 1].rotation.x = 0;
+      }
+    }
+
+    // L'apparence (maillot / chaussures) vient maintenant de la texture de boy.glb.
+    // On garde cette fonction vide pour ne pas casser les appels existants.
+    function applyCharacterAppearance() {}
+
+    loadBoyModel();
 
     function createLampPost() {
       const lamp = new THREE.Group();
@@ -3212,8 +3385,6 @@
     function startSlide() {
       if (!isSliding) {
         isSliding = true;
-        cr7Body.rotation.x = Math.PI / 2;
-        cr7Body.position.y = 0.35;
         if (!isGrounded) velocityY = -0.35;
         slideTimer = slideDuration;
       }
@@ -3221,8 +3392,6 @@
 
     function endSlide() {
       isSliding = false;
-      cr7Body.rotation.x = 0;
-      cr7Body.position.y = 0;
     }
 
     function resetGame() {
@@ -3244,6 +3413,7 @@
       targetX = LANES[currentLane];
       player.position.set(0, 0, 0);
       endSlide();
+      resetBoyPose();
       velocityY = 0;
       isGrounded = true;
 
@@ -3305,36 +3475,7 @@
           if (slideTimer <= 0) endSlide();
         }
 
-        if (isSliding) {
-          cr7Body.position.y = 0.35;
-          leftLeg.rotation.x = 0;
-          rightLeg.rotation.x = 0;
-          leftArm.rotation.x = -0.3;
-          rightArm.rotation.x = -0.3;
-          headGroup.rotation.x = -0.35;
-        } else if (gameStarted && isGrounded) {
-          runCycle += stepFactor * 0.65;
-          const swing = Math.sin(runCycle) * 0.75;
-          leftLeg.rotation.x = swing;
-          rightLeg.rotation.x = -swing;
-          leftArm.rotation.x = -swing * 0.85;
-          rightArm.rotation.x = swing * 0.85;
-          headGroup.rotation.x = Math.sin(runCycle * 2) * 0.05;
-          cr7Body.position.y = Math.abs(Math.cos(runCycle)) * 0.08;
-        } else if (!isGrounded) {
-          leftLeg.rotation.x = 0.45;
-          rightLeg.rotation.x = -0.35;
-          leftArm.rotation.x = -0.6;
-          rightArm.rotation.x = -0.6;
-          headGroup.rotation.x = -0.1;
-        } else {
-          leftLeg.rotation.x = 0;
-          rightLeg.rotation.x = 0;
-          leftArm.rotation.x = 0;
-          rightArm.rotation.x = 0;
-          headGroup.rotation.x = 0;
-          cr7Body.position.y = 0;
-        }
+        updateBoyAnimation(dt, stepFactor);
       }
 
       if (gameStarted && !gameOver && !inLobbyScreen && !activeCustomView) {
@@ -3455,15 +3596,23 @@
 
     window.addEventListener('resize', adjustCameraForDevice);
 
+    const IS_DEV_HOST = ['localhost', '127.0.0.1'].includes(location.hostname);
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
-          console.error('SW registration failed:', err);
+      if (IS_DEV_HOST) {
+        // En local : pas de service worker, et on purge les anciens caches (évite de revoir l'ancien rig)
+        navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister()));
+        if (window.caches) caches.keys().then((keys) => keys.forEach((k) => caches.delete(k)));
+      } else {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
+            console.error('SW registration failed:', err);
+          });
         });
-      });
+      }
     }
 
     animate();
   </script>
 </body>
 </html>
+
