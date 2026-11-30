@@ -1104,7 +1104,7 @@
 
   <div class="top-actions" id="topActions">
     <button class="top-btn" type="button" onclick="returnToLobby()">🏠 Hub</button>
-    <button class="top-btn" onclick="openSideMenu()">☰ Menu</button>
+    <button class="top-btn" type="button" onclick="openSideMenu()">☰ Menu</button>
   </div>
 
   <div id="sideMenuBackdrop" onclick="closeSideMenu()"></div>
@@ -1194,7 +1194,7 @@
       <button class="action-btn" onclick="resetGame()">Play Again</button>
       <button class="action-btn secondary" type="button" onclick="returnToLobby()">🏠 Hub</button>
       <button class="action-btn gold" type="button" onclick="openLeaderboardModal()">🏆 Leaderboard</button>
-      <button class="action-btn secondary" onclick="openSideMenu()">☰ Menu</button>
+      <button class="action-btn secondary" type="button" onclick="openSideMenu()">☰ Menu</button>
     </div>
   </div>
 
@@ -3453,13 +3453,14 @@
     }
 
     window.addEventListener('resize', adjustCameraForDevice);
+
     if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch((err) => {
-      console.error('SW registration failed:', err);
-    });
-  });
-}
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
+          console.error('SW registration failed:', err);
+        });
+      });
+    }
 
     animate();
   </script>
