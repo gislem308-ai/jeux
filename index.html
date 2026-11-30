@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
@@ -7,9 +8,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg-dark: rgba(10, 16, 32, 0.86);
-      --bg-darker: rgba(6, 11, 24, 0.94);
-      --panel-dark: rgba(12, 19, 38, 0.96);
+      --bg-dark: rgba(10, 16, 32, 0.88);
+      --bg-darker: rgba(6, 11, 24, 0.96);
+      --panel-dark: rgba(12, 19, 38, 0.97);
       --glass-border: rgba(255, 255, 255, 0.16);
       --glass-border-strong: rgba(255, 255, 255, 0.28);
       --gold: #ffd166;
@@ -22,10 +23,9 @@
       --danger: #ef4444;
       --danger-dark: #b91c1c;
       --success: #4ade80;
-      --success-dark: #16a34a;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
-      --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.48);
       --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.35);
       --radius-xl: 22px;
       --radius-lg: 18px;
@@ -46,40 +46,19 @@
     }
 
     @keyframes modalPopIn {
-      0% {
-        opacity: 0;
-        transform: translate(-50%, -46%) scale(0.94);
-      }
-      100% {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1);
-      }
+      0% { opacity: 0; transform: translate(-50%, -46%) scale(0.94); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     }
 
     @keyframes toastSlideUp {
-      0% {
-        opacity: 0;
-        transform: translate(-50%, 16px) scale(0.96);
-      }
-      100% {
-        opacity: 1;
-        transform: translate(-50%, 0) scale(1);
-      }
+      0% { opacity: 0; transform: translate(-50%, 16px) scale(0.96); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
     }
 
     @keyframes floatRewardUp {
-      0% {
-        opacity: 0;
-        transform: translate(-50%, 8px) scale(0.85);
-      }
-      20% {
-        opacity: 1;
-        transform: translate(-50%, -6px) scale(1.06);
-      }
-      100% {
-        opacity: 0;
-        transform: translate(-50%, -56px) scale(0.98);
-      }
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.85); }
+      20% { opacity: 1; transform: translate(-50%, -6px) scale(1.06); }
+      100% { opacity: 0; transform: translate(-50%, -56px) scale(0.98); }
     }
 
     * {
@@ -102,22 +81,31 @@
 
     aside::-webkit-scrollbar,
     #leaderboardModal::-webkit-scrollbar,
-    #storeModal::-webkit-scrollbar {
+    #tasksModal::-webkit-scrollbar,
+    #customHubPage::-webkit-scrollbar,
+    #charactersPage::-webkit-scrollbar,
+    #boostsPage::-webkit-scrollbar {
       width: 6px;
     }
     aside::-webkit-scrollbar-track,
     #leaderboardModal::-webkit-scrollbar-track,
-    #storeModal::-webkit-scrollbar-track {
+    #tasksModal::-webkit-scrollbar-track,
+    #customHubPage::-webkit-scrollbar-track,
+    #charactersPage::-webkit-scrollbar-track,
+    #boostsPage::-webkit-scrollbar-track {
       background: rgba(15, 23, 42, 0.5);
     }
     aside::-webkit-scrollbar-thumb,
     #leaderboardModal::-webkit-scrollbar-thumb,
-    #storeModal::-webkit-scrollbar-thumb {
+    #tasksModal::-webkit-scrollbar-thumb,
+    #customHubPage::-webkit-scrollbar-thumb,
+    #charactersPage::-webkit-scrollbar-thumb,
+    #boostsPage::-webkit-scrollbar-thumb {
       background: rgba(255, 209, 102, 0.35);
       border-radius: 999px;
     }
 
-    /* Start menu: Choose PC or Mobile */
+    /* Step 1: Choose PC or Mobile */
     #startMenu {
       position: fixed;
       inset: 0;
@@ -133,36 +121,19 @@
       color: white;
       text-align: center;
       padding: 24px;
-      transition: opacity 0.35s var(--ease-smooth), transform 0.35s var(--ease-smooth);
-    }
-
-    #startMenu::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-      background-size: 44px 44px;
-      pointer-events: none;
-      mask-image: radial-gradient(circle at center, black 35%, transparent 88%);
     }
 
     #startMenu h1 {
-      position: relative;
       font-size: clamp(30px, 6.5vw, 54px);
       margin: 0 0 10px;
-      letter-spacing: 0.8px;
       font-weight: 800;
       background: linear-gradient(135deg, #ffffff 0%, #ffd166 50%, #4ade80 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.45));
       animation: floatSlow 3.6s var(--ease-smooth) infinite;
     }
 
     #startMenu p {
-      position: relative;
       font-size: clamp(16px, 3.5vw, 20px);
       color: #cbd5e1;
       margin: 0 0 28px;
@@ -170,7 +141,6 @@
     }
 
     .mode-buttons {
-      position: relative;
       display: flex;
       gap: 24px;
       flex-wrap: wrap;
@@ -189,52 +159,24 @@
       color: white;
       cursor: pointer;
       box-shadow: var(--shadow-md);
-      transition:
-        transform 0.24s var(--ease-spring),
-        background 0.24s var(--ease-smooth),
-        border-color 0.24s var(--ease-smooth),
-        box-shadow 0.24s var(--ease-smooth);
+      transition: transform 0.24s var(--ease-spring), border-color 0.24s var(--ease-smooth);
     }
 
-    .mode-card::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 48%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
-      transform: translateX(-140%) skewX(-20deg);
-      pointer-events: none;
-    }
-
-    .mode-card:hover::after {
-      animation: shimmerSweep 0.75s var(--ease-smooth);
-    }
-
-    .mode-card:hover, .mode-card.active {
+    .mode-card:hover {
       transform: translateY(-7px) scale(1.03);
-      background: linear-gradient(145deg, rgba(255, 209, 102, 0.24), rgba(74, 222, 128, 0.16));
       border-color: var(--gold);
-      box-shadow: 0 18px 38px rgba(255, 209, 102, 0.24);
-    }
-
-    .mode-card:active {
-      transform: translateY(-2px) scale(0.98);
     }
 
     .mode-icon {
       font-size: 50px;
       display: block;
       margin-bottom: 12px;
-      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.3));
     }
 
     .mode-title {
       font-size: 22px;
       font-weight: 800;
       display: block;
-      letter-spacing: 0.4px;
     }
 
     .mode-subtitle {
@@ -242,7 +184,388 @@
       margin-top: 6px;
       font-size: 12px;
       color: #cbd5e1;
-      opacity: 0.9;
+    }
+
+    /* Step 2: Lobby / Hub Screen */
+    #lobbyScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 42;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 24px 28px;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.24), transparent 44%),
+        radial-gradient(circle at 84% 20%, rgba(34, 197, 94, 0.2), transparent 46%),
+        linear-gradient(165deg, #13233b 0%, #0b1424 60%, #070c16 100%);
+      color: white;
+    }
+
+    .lobby-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .lobby-stats-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .lobby-stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--bg-dark);
+      border: 1px solid var(--glass-border-strong);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-md);
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+
+    .lobby-stat-pill.coins-pill { border-color: rgba(255, 209, 102, 0.45); }
+    .lobby-stat-pill.stars-pill { border-color: rgba(74, 222, 128, 0.45); }
+
+    .lobby-stat-num {
+      font-size: 16px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lobby-stat-num.gold { color: var(--gold); }
+    .lobby-stat-num.green { color: var(--success); }
+
+    .lobby-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      margin: auto 0;
+      gap: 12px;
+    }
+
+    .lobby-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .lobby-title {
+      margin: 0;
+      font-size: clamp(28px, 5.5vw, 46px);
+      font-weight: 900;
+      background: linear-gradient(135deg, #ffffff 0%, #ffd166 55%, #4ade80 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .lobby-sub-info {
+      font-size: 13.5px;
+      color: #93c5fd;
+      font-weight: 700;
+    }
+
+    .lobby-play-btn {
+      position: relative;
+      overflow: hidden;
+      margin-top: 8px;
+      padding: 18px 54px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 55%, #15803d 100%);
+      color: #ffffff;
+      font-size: clamp(20px, 4vw, 26px);
+      font-weight: 900;
+      letter-spacing: 1.4px;
+      cursor: pointer;
+      box-shadow: 0 14px 34px rgba(34, 197, 94, 0.42);
+      transition: transform 0.2s var(--ease-spring), filter 0.2s var(--ease-smooth);
+    }
+
+    .lobby-play-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transform: translateX(-140%) skewX(-20deg);
+      pointer-events: none;
+    }
+
+    .lobby-play-btn:hover::after {
+      animation: shimmerSweep 0.75s var(--ease-smooth);
+    }
+
+    .lobby-play-btn:hover {
+      transform: translateY(-4px) scale(1.04);
+      filter: brightness(1.06);
+    }
+
+    .lobby-bottom {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .lobby-custom-btn {
+      padding: 14px 34px;
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--gold);
+      background: linear-gradient(145deg, rgba(255, 209, 102, 0.2), rgba(15, 23, 42, 0.9));
+      color: var(--gold);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      backdrop-filter: blur(12px);
+      transition: transform 0.2s var(--ease-spring), background 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth);
+    }
+
+    .lobby-custom-btn:hover {
+      transform: translateY(-3px);
+      background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+      color: #0f172a;
+    }
+
+    /* Full-Screen Custom Hub (2 Choices: Character & Boost) + Sub-Pages */
+    .full-page-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      display: none;
+      flex-direction: column;
+      padding: 20px 24px 28px;
+      overflow-y: auto;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.2), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(255, 209, 102, 0.16), transparent 45%),
+        linear-gradient(165deg, #101d32 0%, #09111f 60%, #050912 100%);
+      color: white;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .page-title-wrap h2 {
+      margin: 0;
+      font-size: clamp(24px, 4.5vw, 34px);
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .page-title-wrap p {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+
+    .custom-two-choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 22px;
+      margin: auto 0;
+      padding: 24px 0;
+      max-width: 820px;
+      width: 100%;
+      align-self: center;
+    }
+
+    .custom-choice-card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius-xl);
+      padding: 28px 22px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-lg);
+      transition: transform 0.22s var(--ease-spring), border-color 0.22s var(--ease-smooth), background 0.22s var(--ease-smooth);
+    }
+
+    .custom-choice-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      border-color: var(--gold);
+      background: rgba(255, 209, 102, 0.12);
+    }
+
+    .choice-icon {
+      font-size: 52px;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .choice-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .choice-desc {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .custom-page-controls {
+      font-size: 13px;
+      color: #93c5fd;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-top: 14px;
+      line-height: 1.5;
+    }
+
+    .char-page-grid,
+    .boost-page-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+      padding-bottom: 24px;
+    }
+
+    .char-page-card,
+    .boost-card {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.2s var(--ease-spring), border-color 0.2s var(--ease-smooth);
+    }
+
+    .char-page-card {
+      cursor: pointer;
+    }
+
+    .char-page-card:hover:not(.locked) {
+      transform: translateY(-4px);
+      border-color: var(--cyan);
+    }
+
+    .char-page-card.selected {
+      border-color: var(--success);
+      background: rgba(74, 222, 128, 0.14);
+    }
+
+    .char-page-card.locked {
+      opacity: 0.68;
+      cursor: not-allowed;
+      border-style: dashed;
+    }
+
+    .char-card-top,
+    .boost-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .char-name,
+    .boost-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .char-tag,
+    .boost-badge {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(74, 222, 128, 0.2);
+      color: var(--success);
+      white-space: nowrap;
+    }
+
+    .boost-badge.gold {
+      background: rgba(255, 209, 102, 0.2);
+      color: var(--gold);
+    }
+
+    .char-image-slot {
+      width: 100%;
+      height: 150px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .char-image-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .char-preview-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .char-preview-emoji { font-size: 40px; line-height: 1; }
+    .char-preview-caption { font-size: 12px; font-weight: 700; color: #e2e8f0; }
+    .char-preview-file { font-size: 11px; color: #cbd5e1; opacity: 0.85; }
+
+    .char-howto-play,
+    .boost-desc {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      background: rgba(2, 6, 23, 0.55);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .boost-stat-line {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fef08a;
     }
 
     /* HUD / UI */
@@ -256,17 +579,14 @@
       backdrop-filter: blur(12px);
       padding: 12px 16px;
       border-radius: var(--radius-md);
-      font-size: 15px;
-      line-height: 1.72;
+      font-size: 14.5px;
+      line-height: 1.65;
       border: 1px solid var(--glass-border);
       box-shadow: var(--shadow-md);
       display: none;
-      min-width: 204px;
+      min-width: 215px;
       text-align: left;
-      transition:
-        transform 0.22s var(--ease-spring),
-        box-shadow 0.22s var(--ease-smooth),
-        border-color 0.22s var(--ease-smooth);
+      transition: transform 0.22s var(--ease-spring), box-shadow 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth);
     }
 
     #ui.stat-pop {
@@ -282,24 +602,10 @@
       gap: 12px;
     }
 
-    .hud-label {
-      color: #cbd5e1;
-      font-weight: 600;
-    }
-
-    .hud-value {
-      font-weight: 800;
-      color: #ffffff;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .hud-value.gold-text {
-      color: var(--gold);
-    }
-
-    .hud-value.green-star-text {
-      color: var(--success);
-    }
+    .hud-label { color: #cbd5e1; font-weight: 600; }
+    .hud-value { font-weight: 800; color: #ffffff; font-variant-numeric: tabular-nums; }
+    .hud-value.gold-text { color: var(--gold); }
+    .hud-value.green-star-text { color: var(--success); }
 
     .top-actions {
       position: fixed;
@@ -313,8 +619,6 @@
     }
 
     .top-btn {
-      position: relative;
-      overflow: hidden;
       padding: 10px 16px;
       font-size: 14px;
       font-weight: 700;
@@ -325,20 +629,13 @@
       color: white;
       cursor: pointer;
       box-shadow: var(--shadow-md);
-      transition:
-        transform 0.18s var(--ease-spring),
-        background 0.18s var(--ease-smooth),
-        border-color 0.18s var(--ease-smooth);
+      transition: transform 0.18s var(--ease-spring), background 0.18s var(--ease-smooth), border-color 0.18s var(--ease-smooth);
     }
 
     .top-btn:hover {
       background: rgba(30, 41, 59, 0.95);
       border-color: var(--gold);
       transform: translateY(-2px);
-    }
-
-    .top-btn:active {
-      transform: scale(0.96);
     }
 
     #fxLayer {
@@ -357,7 +654,6 @@
       border-radius: 999px;
       font-weight: 800;
       font-size: 16px;
-      letter-spacing: 0.3px;
       color: #052e16;
       background: linear-gradient(135deg, #4ade80, #22c55e);
       border: 1px solid rgba(255, 255, 255, 0.65);
@@ -389,11 +685,10 @@
     #sideMenuBackdrop {
       position: fixed;
       inset: 0;
-      z-index: 34;
+      z-index: 70;
       background: rgba(2, 6, 23, 0.58);
       backdrop-filter: blur(3px);
       display: none;
-      transition: opacity 0.25s var(--ease-smooth);
     }
 
     #sideMenuPanel {
@@ -401,7 +696,7 @@
       top: 0;
       right: 0;
       bottom: 0;
-      z-index: 35;
+      z-index: 72;
       width: min(88vw, 336px);
       background: linear-gradient(180deg, rgba(15, 23, 42, 0.99) 0%, rgba(9, 14, 28, 0.99) 100%);
       border-left: 2px solid var(--gold);
@@ -428,7 +723,6 @@
       color: var(--gold);
       font-size: 19px;
       font-weight: 800;
-      letter-spacing: 0.3px;
     }
 
     .side-section {
@@ -439,11 +733,6 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      transition: border-color 0.2s var(--ease-smooth);
-    }
-
-    .side-section:hover {
-      border-color: rgba(255, 209, 102, 0.32);
     }
 
     .side-section-title {
@@ -465,43 +754,13 @@
       border: 1px solid rgba(255, 209, 102, 0.25);
     }
 
-    .wallet-mini-card.green-card {
-      border-color: rgba(74, 222, 128, 0.35);
-    }
+    .wallet-mini-card.green-card { border-color: rgba(74, 222, 128, 0.35); }
+    .wallet-mini-label { font-size: 12px; color: #cbd5e1; font-weight: 600; }
+    .wallet-mini-amount { font-size: 15px; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
+    .wallet-mini-amount.green { color: var(--success); }
+    .wallet-mini-sub { font-size: 11.5px; color: var(--text-muted); line-height: 1.4; }
 
-    .wallet-mini-label {
-      font-size: 12px;
-      color: #cbd5e1;
-      font-weight: 600;
-    }
-
-    .wallet-mini-amount {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--gold);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .wallet-mini-amount.green {
-      color: var(--success);
-    }
-
-    .wallet-mini-sub {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
-
-    .store-mini-btn {
-      padding: 8px 12px;
-      font-size: 12.5px;
-      width: 100%;
-    }
-
-    .code-row {
-      display: flex;
-      gap: 8px;
-    }
+    .code-row { display: flex; gap: 8px; }
 
     .code-row input {
       flex: 1;
@@ -514,22 +773,10 @@
       font-size: 14px;
       font-weight: 600;
       outline: none;
-      text-align: left;
-      transition: border-color 0.18s var(--ease-smooth), box-shadow 0.18s var(--ease-smooth);
     }
 
-    .code-row input:focus {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.2);
-    }
-
-    .code-feedback {
-      font-size: 12.5px;
-      min-height: 16px;
-      color: var(--cyan);
-      line-height: 1.4;
-      font-weight: 600;
-    }
+    .code-row input:focus { border-color: var(--gold); }
+    .code-feedback { font-size: 12.5px; min-height: 16px; color: var(--cyan); line-height: 1.4; font-weight: 600; }
 
     .auth-pill {
       display: inline-flex;
@@ -553,12 +800,7 @@
       border: 1px solid var(--gold);
     }
 
-    .side-auth-note {
-      font-size: 12px;
-      color: #fef08a;
-      line-height: 1.45;
-      min-height: 16px;
-    }
+    .side-auth-note { font-size: 12px; color: #fef08a; line-height: 1.45; min-height: 16px; }
 
     #mobileControls {
       position: fixed;
@@ -573,11 +815,7 @@
       pointer-events: none;
     }
 
-    .touch-group {
-      display: flex;
-      gap: 12px;
-      pointer-events: auto;
-    }
+    .touch-group { display: flex; gap: 12px; pointer-events: auto; }
 
     .touch-btn {
       width: 66px;
@@ -593,7 +831,6 @@
       justify-content: center;
       backdrop-filter: blur(8px);
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-      transition: transform 0.12s var(--ease-spring), background 0.12s var(--ease-smooth), border-color 0.12s var(--ease-smooth);
     }
 
     .touch-btn:active, .touch-btn.pressed {
@@ -621,21 +858,8 @@
       animation: modalPopIn 0.28s var(--ease-spring);
     }
 
-    #gameOver h2 {
-      margin: 0 0 10px;
-      color: #ff6b6b;
-      font-size: 29px;
-      font-weight: 800;
-      text-shadow: 0 4px 16px rgba(239, 68, 68, 0.35);
-    }
-
-    #gameOver p {
-      font-size: 15.5px;
-      margin: 8px 0;
-      font-weight: 700;
-      color: #f1f5f9;
-      line-height: 1.5;
-    }
+    #gameOver h2 { margin: 0 0 10px; color: #ff6b6b; font-size: 29px; font-weight: 800; }
+    #gameOver p { font-size: 15px; margin: 8px 0; font-weight: 700; color: #f1f5f9; line-height: 1.5; }
 
     .go-actions {
       display: flex;
@@ -646,8 +870,6 @@
     }
 
     .action-btn {
-      position: relative;
-      overflow: hidden;
       padding: 11px 16px;
       font-size: 14px;
       font-weight: 700;
@@ -657,52 +879,17 @@
       color: white;
       cursor: pointer;
       box-shadow: 0 6px 16px rgba(0, 176, 255, 0.25);
-      transition:
-        transform 0.16s var(--ease-spring),
-        filter 0.16s var(--ease-smooth),
-        box-shadow 0.16s var(--ease-smooth);
+      transition: transform 0.16s var(--ease-spring), filter 0.16s var(--ease-smooth);
     }
 
-    .action-btn:hover:not(:disabled) {
-      transform: translateY(-2px);
-      filter: brightness(1.08);
-    }
+    .action-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
+    .action-btn:active:not(:disabled) { transform: scale(0.96); }
+    .action-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    .action-btn.secondary { background: linear-gradient(135deg, #475569, #334155); }
+    .action-btn.gold { background: linear-gradient(135deg, var(--gold), var(--gold-deep)); color: #0f172a; }
+    .action-btn.danger { background: linear-gradient(135deg, var(--danger), var(--danger-dark)); color: #ffffff; }
 
-    .action-btn:active:not(:disabled) {
-      transform: scale(0.96);
-    }
-
-    .action-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-
-    .action-btn.secondary {
-      background: linear-gradient(135deg, #475569, #334155);
-      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.35);
-    }
-
-    .action-btn.gold {
-      background: linear-gradient(135deg, var(--gold), var(--gold-deep));
-      color: #0f172a;
-      box-shadow: 0 6px 18px rgba(255, 209, 102, 0.32);
-    }
-
-    .action-btn.danger {
-      background: linear-gradient(135deg, var(--danger), var(--danger-dark));
-      color: #ffffff;
-      box-shadow: 0 6px 16px rgba(239, 68, 68, 0.3);
-    }
-
-    .lb-save-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
+    .lb-save-row { display: flex; gap: 8px; margin-top: 12px; justify-content: center; flex-wrap: wrap; }
     .lb-save-row input {
       flex: 1;
       min-width: 145px;
@@ -716,15 +903,6 @@
       outline: none;
     }
 
-    .lb-save-row input:focus {
-      border-color: var(--cyan);
-    }
-
-    .lb-save-row input:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
     .locked-auth-box {
       margin-top: 12px;
       padding: 13px;
@@ -736,16 +914,10 @@
       line-height: 1.45;
     }
 
-    .lb-status {
-      margin-top: 9px;
-      font-size: 13px;
-      color: var(--cyan);
-      min-height: 18px;
-      font-weight: 600;
-    }
+    .lb-status { margin-top: 9px; font-size: 13px; color: var(--cyan); min-height: 18px; font-weight: 600; }
 
     #leaderboardModal,
-    #storeModal {
+    #tasksModal {
       position: fixed;
       top: 50%;
       left: 50%;
@@ -766,35 +938,18 @@
     }
 
     #leaderboardModal h3,
-    #storeModal h3 {
-      margin: 0;
-      color: var(--gold);
-      font-size: 20px;
-      font-weight: 800;
-    }
+    #tasksModal h3 { margin: 0; color: var(--gold); font-size: 20px; font-weight: 800; }
 
-    .store-banner {
-      margin-top: 14px;
-      padding: 14px;
+    .tasks-future-box {
+      margin-top: 16px;
+      padding: 22px 16px;
       border-radius: var(--radius-md);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #e0f2fe;
-      font-size: 13.5px;
-      line-height: 1.55;
-    }
-
-    .store-balance-box {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: var(--radius-sm);
-      background: rgba(2, 6, 23, 0.85);
-      border: 1px solid rgba(255, 209, 102, 0.3);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      background: rgba(2, 6, 23, 0.75);
+      border: 1px dashed rgba(255, 255, 255, 0.22);
+      color: #cbd5e1;
       font-size: 14px;
-      font-weight: 700;
+      text-align: center;
+      line-height: 1.6;
     }
 
     #leaderboardModal table {
@@ -811,24 +966,8 @@
       text-align: left;
     }
 
-    #leaderboardModal tbody tr {
-      transition: background 0.15s var(--ease-smooth);
-    }
-
-    #leaderboardModal tbody tr:hover {
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    #leaderboardModal tbody tr:first-child td {
-      color: var(--gold);
-    }
-
-    #leaderboardModal th {
-      color: var(--text-muted);
-      font-size: 11.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
+    #leaderboardModal tbody tr:first-child td { color: var(--gold); }
+    #leaderboardModal th { color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; }
 
     .lb-footer {
       display: flex;
@@ -840,19 +979,9 @@
     }
 
     @media (max-width: 520px) {
-      .touch-btn {
-        width: 58px;
-        height: 58px;
-        font-size: 22px;
-      }
-      #ui {
-        font-size: 13.5px;
-        padding: 9px 12px;
-      }
-      .top-btn {
-        padding: 9px 12px;
-        font-size: 13px;
-      }
+      .touch-btn { width: 58px; height: 58px; font-size: 22px; }
+      #ui { font-size: 13.5px; padding: 9px 12px; }
+      .top-btn { padding: 9px 12px; font-size: 13px; }
     }
   </style>
 </head>
@@ -862,9 +991,10 @@
   <div id="fxLayer"></div>
   <div id="toastBanner" role="status" aria-live="polite"></div>
 
+  <!-- Step 1: Choose PC or Mobile -->
   <div id="startMenu">
     <h1>3D Rail Runner - CR7</h1>
-    <p>How do you want to play? Earn 1 Green Star for every 10,000 score!</p>
+    <p>Earn 1 Green Star for every 10,000 score. Every 50 Green Stars = +0.025x Coin Multiplier!</p>
     <div class="mode-buttons">
       <button class="mode-card" onclick="selectMode('pc')">
         <span class="mode-icon">💻</span>
@@ -879,14 +1009,110 @@
     </div>
   </div>
 
+  <!-- Step 2: Lobby / Hub Screen -->
+  <section id="lobbyScreen" aria-label="Game Hub">
+    <div class="lobby-top-bar">
+      <div class="lobby-stats-row">
+        <div class="lobby-stat-pill coins-pill">
+          <span>🪙 Coins:</span>
+          <span class="lobby-stat-num gold" id="lobbyCoinsValue">0</span>
+        </div>
+        <div class="lobby-stat-pill stars-pill">
+          <span>🟢 Green Stars:</span>
+          <span class="lobby-stat-num green" id="lobbyGreenStarsValue">0</span>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="top-btn" type="button" onclick="backToDeviceMenu()">↩ Mode</button>
+        <button class="top-btn" type="button" onclick="openSideMenu()">☰ Menu</button>
+      </div>
+    </div>
+
+    <div class="lobby-center">
+      <div class="lobby-badge" id="lobbyModeBadge">💻 PC Mode</div>
+      <h2 class="lobby-title">3D Rail Runner - CR7</h2>
+      <div class="lobby-sub-info" id="lobbySelectedCharLabel">Character: CR7 Classic (#7)</div>
+      <div class="lobby-sub-info" id="lobbyMultipliersLabel" style="color:#fde68a;">Score Mult: 1.0x | Coin Mult: 1.000x</div>
+      <button class="lobby-play-btn" type="button" onclick="startRunFromLobby()">▶ PLAY</button>
+    </div>
+
+    <div class="lobby-bottom">
+      <button class="lobby-custom-btn" type="button" onclick="openCustomHubPage()">🎨 Custom</button>
+    </div>
+  </section>
+
+  <!-- Custom Hub Page: 2 Choices (1. Character, 2. Boost) -->
+  <section id="customHubPage" class="full-page-overlay" aria-label="Custom Hub">
+    <div class="page-header">
+      <div class="page-title-wrap">
+        <h2>🎨 Custom</h2>
+        <p>Choose what you want to customize before your run.</p>
+      </div>
+      <button class="action-btn gold" type="button" onclick="closeAllCustomPages()">← Back to Hub</button>
+    </div>
+
+    <div class="custom-two-choices">
+      <div class="custom-choice-card" onclick="openCharactersPage()">
+        <span class="choice-icon">🏃</span>
+        <div class="choice-title">1. Character</div>
+        <div class="choice-desc" id="hubCharSummary">Pick your runner character and view its image & how to play.</div>
+      </div>
+
+      <div class="custom-choice-card" onclick="openBoostsPage()">
+        <span class="choice-icon">⚡</span>
+        <div class="choice-title">2. Boost</div>
+        <div class="choice-desc" id="hubBoostSummary">Buy & upgrade score and coin boosts with your coins and Green Stars.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sub-Page 1: Characters Page -->
+  <section id="charactersPage" class="full-page-overlay" aria-label="Characters Page">
+    <div class="page-header">
+      <div class="page-title-wrap">
+        <h2>🏃 Character</h2>
+        <p id="customActiveStatus">Active: CR7 Classic (#7)</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="action-btn secondary" type="button" onclick="openCustomHubPage()">← Custom</button>
+        <button class="action-btn gold" type="button" onclick="closeAllCustomPages()">Back to Hub</button>
+      </div>
+    </div>
+
+    <div class="custom-page-controls">
+      🎮 <strong>How to Play:</strong> Use <strong>⬅ / ➡</strong> (or swipe left/right) to switch rails, <strong>⬆</strong> (or swipe up) to jump over low obstacles, and <strong>⬇</strong> (or swipe down) to slide under high obstacles. Earn <strong>1 Green Star (🟢⭐)</strong> every <strong>10,000</strong> score!
+    </div>
+
+    <div class="char-page-grid" id="charGrid"></div>
+  </section>
+
+  <!-- Sub-Page 2: Boosts Page (2 Boosts) -->
+  <section id="boostsPage" class="full-page-overlay" aria-label="Boosts Page">
+    <div class="page-header">
+      <div class="page-title-wrap">
+        <h2>⚡ Boost</h2>
+        <p id="boostsWalletLine">Coins: 0 🪙 | Green Stars: 0 🟢⭐</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="action-btn secondary" type="button" onclick="openCustomHubPage()">← Custom</button>
+        <button class="action-btn gold" type="button" onclick="closeAllCustomPages()">Back to Hub</button>
+      </div>
+    </div>
+
+    <div class="boost-page-grid" id="boostsGrid"></div>
+  </section>
+
+  <!-- In-Game HUD -->
   <div id="ui">
     <div class="hud-row"><span class="hud-label">🪙 Run Coins:</span> <b class="hud-value" id="coins">0</b></div>
     <div class="hud-row"><span class="hud-label">⭐ Score:</span> <b class="hud-value gold-text" id="score">0.00</b></div>
     <div class="hud-row"><span class="hud-label">🟢 Green Stars:</span> <b class="hud-value green-star-text" id="greenStarsHud">0</b></div>
+    <div class="hud-row"><span class="hud-label">📈 Multipliers:</span> <b class="hud-value" id="hudMultText">1.0x | 1.000x</b></div>
     <div id="hudUserLine" style="font-size: 12px; color: #93c5fd; margin-top: 2px;">Guest (Score & coin saving locked)</div>
   </div>
 
   <div class="top-actions" id="topActions">
+    <button class="top-btn" type="button" onclick="returnToLobby()">🏠 Hub</button>
     <button class="top-btn" onclick="openSideMenu()">☰ Menu</button>
   </div>
 
@@ -907,8 +1133,8 @@
         <span class="wallet-mini-label">🪙 Total Account Coins</span>
         <span class="wallet-mini-amount" id="menuSignedInCoins">Sign In Required</span>
       </div>
-      <div class="wallet-mini-sub" id="menuWalletNote">Sign in with Google to accumulate and save all collected coins.</div>
-      <button class="action-btn gold store-mini-btn" type="button" onclick="closeSideMenu(); openStoreModal();">🛍️ Store</button>
+      <div class="wallet-mini-sub" id="menuWalletNote">Sign in with Google to accumulate and save coins & Green Stars.</div>
+      <button class="action-btn gold" type="button" onclick="closeSideMenu(); openTasksModal();">📋 Tasks</button>
     </div>
 
     <div class="side-section">
@@ -928,7 +1154,7 @@
       </div>
       <button class="action-btn" id="sideGoogleBtn" type="button" onclick="signInWithGoogle()">🔐 Sign in with Google</button>
       <button class="action-btn danger" id="sideLogoutBtn" type="button" style="display:none;" onclick="signOutGoogle()">Sign Out</button>
-      <div id="sideAuthNote" class="side-auth-note">Sign in with your Google email to save coins and scores.</div>
+      <div id="sideAuthNote" class="side-auth-note">Sign in with your Google email to save coins, stars & scores.</div>
     </div>
 
     <div class="side-section">
@@ -939,6 +1165,7 @@
 
     <div class="side-section">
       <div class="side-section-title">Game</div>
+      <button class="action-btn secondary" type="button" onclick="closeSideMenu(); returnToLobby();">🏠 Back to Hub</button>
       <button class="action-btn secondary" type="button" onclick="closeSideMenu(); resetGame();">🔄 Restart Run</button>
       <button class="action-btn secondary" type="button" onclick="backToDeviceMenu()">💻/📱 Change Mode</button>
     </div>
@@ -960,7 +1187,7 @@
     <p id="finalStats"></p>
 
     <div id="authRequiredBox" class="locked-auth-box">
-      <div>🔒 Sign in with your Google email to save your score and accumulate coins in your account.</div>
+      <div>🔒 Sign in with your Google email to save your score and accumulate coins & Green Stars.</div>
       <button class="action-btn" style="margin-top: 10px; padding: 9px 16px; font-size: 14px;" type="button" onclick="signInWithGoogle()">
         🔐 Sign in with Google
       </button>
@@ -974,26 +1201,20 @@
     <div id="saveScoreStatus" class="lb-status"></div>
     <div class="go-actions">
       <button class="action-btn" onclick="resetGame()">Play Again</button>
+      <button class="action-btn secondary" type="button" onclick="returnToLobby()">🏠 Hub</button>
       <button class="action-btn gold" type="button" onclick="openLeaderboardModal()">🏆 Leaderboard</button>
       <button class="action-btn secondary" onclick="openSideMenu()">☰ Menu</button>
     </div>
   </div>
 
-  <div id="storeModal">
+  <!-- Tasks Modal (For the Future - Empty) -->
+  <div id="tasksModal">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h3>🛍️ Store</h3>
-      <button class="action-btn secondary" type="button" onclick="closeStoreModal()">Close</button>
+      <h3>📋 Tasks</h3>
+      <button class="action-btn secondary" type="button" onclick="closeTasksModal()">Close</button>
     </div>
-    <div class="store-balance-box">
-      <span>🪙 Total Account Coins:</span>
-      <span style="color: var(--gold);" id="storeCoinsValue">Sign In Required</span>
-    </div>
-    <div class="store-balance-box">
-      <span>🟢 Green Stars Earned:</span>
-      <span style="color: var(--success);" id="storeGreenStarsValue">0 🟢⭐</span>
-    </div>
-    <div class="store-banner">
-      🚧 <strong>Coming Soon:</strong> The Store page is planned for a future update where you can spend your accumulated Google account coins and Green Stars on skins, effects, and boosts.
+    <div class="tasks-future-box">
+      Tasks will be added here in a future update.
     </div>
   </div>
 
@@ -1033,15 +1254,89 @@
 
     const CACHE_BUSTER = '?=2';
     const GREEN_STAR_STEP = 10000;
+    const SCORE_BOOST_COST = 1500;
+    const SCORE_BOOST_STEP = 0.1;
+    const GREEN_STAR_COIN_BLOCK = 50;
+    const COIN_MULT_PER_BLOCK = 0.025;
 
     function getCleanAppUrlWithVersion() {
       const baseUrl = window.location.origin + window.location.pathname;
       return `${baseUrl}${CACHE_BUSTER}`;
     }
 
+    // ================= CHARACTERS REGISTRY =================
+    const CHARACTERS = [
+      {
+        id: 'cr7_red',
+        name: 'CR7 Classic (#7)',
+        icon: '⚽',
+        imageUrl: 'cr7-classic.jpg',
+        howToPlay: 'Fast rail runner: jump over low wood (⬆) & slide under birds (⬇).',
+        jerseyHex: 0xc62828,
+        bootHex: 0xffd400,
+        canvasBg: '#c62828',
+        bannerGradient: 'linear-gradient(135deg, #7f1d1d 0%, #c62828 100%)',
+        numberText: '7',
+        unlocked: true
+      },
+      {
+        id: 'cr7_royal',
+        name: 'CR7 Royal Blue',
+        icon: '👑',
+        imageUrl: 'cr7-royal.jpg',
+        howToPlay: 'Royal kit edition: switch lanes quickly (⬅/➡) to grab coin lines.',
+        jerseyHex: 0x1d4ed8,
+        bootHex: 0x38bdf8,
+        canvasBg: '#1d4ed8',
+        bannerGradient: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)',
+        numberText: '7',
+        unlocked: true
+      },
+      {
+        id: 'future_1',
+        name: 'Striker #9',
+        icon: '🔒',
+        imageUrl: 'striker-9.jpg',
+        howToPlay: 'Future character: unlockable in an upcoming update.',
+        jerseyHex: 0x16a34a,
+        bootHex: 0xfef08a,
+        canvasBg: '#16a34a',
+        bannerGradient: 'linear-gradient(135deg, #14532d 0%, #16a34a 100%)',
+        numberText: '9',
+        unlocked: false
+      },
+      {
+        id: 'future_2',
+        name: 'Cyber Runner',
+        icon: '🔒',
+        imageUrl: 'cyber-runner.jpg',
+        howToPlay: 'Future character: unlockable in an upcoming update.',
+        jerseyHex: 0x7c3aed,
+        bootHex: 0x22d3ee,
+        canvasBg: '#7c3aed',
+        bannerGradient: 'linear-gradient(135deg, #4c1d95 0%, #7c3aed 100%)',
+        numberText: '10',
+        unlocked: false
+      }
+    ];
+
+    let selectedCharacterId = localStorage.getItem('railRunnerSelectedChar') || 'cr7_red';
+    if (!CHARACTERS.some(c => c.id === selectedCharacterId && c.unlocked)) {
+      selectedCharacterId = 'cr7_red';
+    }
+
+    function getSelectedCharacter() {
+      return CHARACTERS.find(c => c.id === selectedCharacterId) || CHARACTERS[0];
+    }
+
     let currentUser = null;
     let savedWalletCoins = 0;
+    let savedWalletGreenStars = 0;
+    let scoreBoostPurchases = Number(localStorage.getItem('railRunnerScoreBoosts') || 0);
+    if (!Number.isFinite(scoreBoostPurchases) || scoreBoostPurchases < 0) scoreBoostPurchases = 0;
+
     let runCoinsEarned = 0;
+    let runCoinRemainder = 0;
     let currentRunSaved = false;
     let lastFinalScore = 0;
     let bonusScore = 0;
@@ -1050,6 +1345,8 @@
     let pendingCoinDelta = 0;
     let walletFlushPromise = null;
     let highestGreenStarsReached = 0;
+    let inLobbyScreen = false;
+    let activeCustomView = null; // null | 'hub' | 'characters' | 'boosts'
 
     const SECRET_CODES = {
       isleem: {
@@ -1078,15 +1375,78 @@
       }
     };
 
-    function calculateGreenStars(currentScore) {
+    function calculateGreenStarsFromScore(currentScore) {
       return Math.max(0, Math.floor((Number(currentScore) || 0) / GREEN_STAR_STEP));
     }
 
+    function getTotalGreenStars() {
+      const fromRunOrScore = calculateGreenStarsFromScore(getCurrentTotalScore());
+      return Math.max(
+        Math.max(0, Math.floor(Number(savedWalletGreenStars) || 0)),
+        fromRunOrScore
+      );
+    }
+
+    function getScoreMultiplier() {
+      return Number((1 + scoreBoostPurchases * SCORE_BOOST_STEP).toFixed(2));
+    }
+
+    function getCoinMultiplier() {
+      const stars = getTotalGreenStars();
+      const blocksOf50 = Math.floor(stars / GREEN_STAR_COIN_BLOCK);
+      return Number((1 + blocksOf50 * COIN_MULT_PER_BLOCK).toFixed(3));
+    }
+
+    function getTotalAccountCoins() {
+      return Math.max(0, Math.floor(Number(savedWalletCoins) || 0)) +
+             Math.max(0, Math.floor(Number(runCoinsEarned) || 0));
+    }
+
+    function syncMultipliersUI() {
+      const scoreMult = getScoreMultiplier();
+      const coinMult = getCoinMultiplier();
+      const hudMultEl = document.getElementById('hudMultText');
+      const lobbyMultEl = document.getElementById('lobbyMultipliersLabel');
+
+      if (hudMultEl) {
+        hudMultEl.textContent = `${scoreMult.toFixed(1)}x | ${coinMult.toFixed(3)}x`;
+      }
+      if (lobbyMultEl) {
+        lobbyMultEl.textContent = `Score Mult: ${scoreMult.toFixed(1)}x | Coin Mult: ${coinMult.toFixed(3)}x`;
+      }
+    }
+
+    function syncLobbyStats() {
+      const lobbyCoinsEl = document.getElementById('lobbyCoinsValue');
+      const lobbyStarsEl = document.getElementById('lobbyGreenStarsValue');
+      const modeBadgeEl = document.getElementById('lobbyModeBadge');
+      const charLabelEl = document.getElementById('lobbySelectedCharLabel');
+
+      const totalCoins = currentUser ? getTotalAccountCoins() : runCoinsEarned;
+      const totalStars = getTotalGreenStars();
+
+      if (lobbyCoinsEl) lobbyCoinsEl.textContent = Number(totalCoins || 0).toLocaleString();
+      if (lobbyStarsEl) lobbyStarsEl.textContent = Number(totalStars || 0).toLocaleString();
+      if (modeBadgeEl) {
+        modeBadgeEl.textContent = playMode === 'mobile' ? '📱 Mobile Mode' : '💻 PC Mode';
+      }
+      if (charLabelEl) {
+        const activeChar = getSelectedCharacter();
+        charLabelEl.textContent = `Character: ${activeChar.name}`;
+      }
+      syncMultipliersUI();
+    }
+
     function syncGreenStarsUI(currentScoreValue, announceNewStar = false) {
-      const starsCount = calculateGreenStars(currentScoreValue);
+      const starsFromScore = calculateGreenStarsFromScore(currentScoreValue);
+      if (currentUser && starsFromScore > savedWalletGreenStars) {
+        savedWalletGreenStars = starsFromScore;
+        saveWalletStateToSupabase(savedWalletCoins, savedWalletGreenStars);
+      }
+
+      const starsCount = getTotalGreenStars();
       const hudStarsEl = document.getElementById('greenStarsHud');
       const menuStarsEl = document.getElementById('menuGreenStars');
-      const storeStarsEl = document.getElementById('storeGreenStarsValue');
 
       if (hudStarsEl) {
         hudStarsEl.innerText = starsCount.toLocaleString();
@@ -1094,15 +1454,17 @@
       if (menuStarsEl) {
         menuStarsEl.textContent = `${starsCount.toLocaleString()} 🟢⭐`;
       }
-      if (storeStarsEl) {
-        storeStarsEl.textContent = `${starsCount.toLocaleString()} 🟢⭐`;
+
+      syncLobbyStats();
+      if (activeCustomView === 'boosts') {
+        renderBoostsPage();
       }
 
       if (announceNewStar && starsCount > highestGreenStarsReached) {
         highestGreenStarsReached = starsCount;
         pulseHudStat();
         spawnRewardPopup(`+1 🟢⭐ (${starsCount} Total)`);
-        showToast(`Green Star unlocked! Every 10,000 score = 1 Green Star (${starsCount} 🟢⭐).`, '#4ade80');
+        showToast(`Green Star unlocked! (${starsCount} 🟢⭐). Every 50 = +0.025x Coin Mult.`, '#4ade80');
       } else if (starsCount < highestGreenStarsReached) {
         highestGreenStarsReached = starsCount;
       }
@@ -1125,13 +1487,12 @@
       }, 2400);
     }
 
-    function spawnRewardPopup(labelText, bgGradient = 'linear-gradient(135deg, #4ade80, #22c55e)') {
+    function spawnRewardPopup(labelText) {
       const layer = document.getElementById('fxLayer');
       if (!layer) return;
       const el = document.createElement('div');
       el.className = 'reward-popup';
       el.textContent = labelText;
-      el.style.background = bgGradient;
       layer.appendChild(el);
       setTimeout(() => el.remove(), 1300);
     }
@@ -1160,28 +1521,24 @@
       return String(raw).trim().slice(0, 20);
     }
 
-    function getTotalAccountCoins() {
-      return Math.max(0, Math.floor(Number(savedWalletCoins) || 0)) +
-             Math.max(0, Math.floor(Number(runCoinsEarned) || 0));
-    }
-
-    function syncMenuAndStoreCoinDisplays() {
+    function syncMenuCoinDisplays() {
       const menuCoinsEl = document.getElementById('menuSignedInCoins');
       const menuNoteEl = document.getElementById('menuWalletNote');
-      const storeCoinsEl = document.getElementById('storeCoinsValue');
 
       if (currentUser) {
         const total = getTotalAccountCoins();
         const formatted = `${total.toLocaleString()} 🪙`;
         if (menuCoinsEl) menuCoinsEl.textContent = formatted;
         if (menuNoteEl) {
-          menuNoteEl.textContent = `Saved in account: ${Number(savedWalletCoins).toLocaleString()} + Current run: ${Number(runCoinsEarned).toLocaleString()}`;
+          menuNoteEl.textContent = `Saved: ${Number(savedWalletCoins).toLocaleString()} 🪙 & ${Number(savedWalletGreenStars).toLocaleString()} 🟢⭐`;
         }
-        if (storeCoinsEl) storeCoinsEl.textContent = formatted;
       } else {
         if (menuCoinsEl) menuCoinsEl.textContent = 'Sign In Required';
-        if (menuNoteEl) menuNoteEl.textContent = 'Sign in with Google to accumulate and save all collected coins.';
-        if (storeCoinsEl) storeCoinsEl.textContent = 'Sign In Required';
+        if (menuNoteEl) menuNoteEl.textContent = 'Sign in with Google to accumulate and save coins & Green Stars.';
+      }
+      syncLobbyStats();
+      if (activeCustomView === 'boosts') {
+        renderBoostsPage();
       }
     }
 
@@ -1191,72 +1548,89 @@
         coinsEl.innerText = Number(runCoinsEarned || 0).toLocaleString();
       }
       if (gameOver) {
-        const starsEarned = calculateGreenStars(lastFinalScore);
+        const starsEarned = getTotalGreenStars();
         const extraInfo = currentUser
           ? ` | Total Account Coins: ${getTotalAccountCoins().toLocaleString()} 🪙`
           : '';
         document.getElementById('finalStats').innerText =
           `Run Coins: ${Number(runCoinsEarned || 0).toLocaleString()} 🪙${extraInfo} | Score: ${Number(lastFinalScore || 0).toFixed(2)} ⭐ | Green Stars: ${starsEarned.toLocaleString()} 🟢⭐`;
       }
-      syncMenuAndStoreCoinDisplays();
+      syncMenuCoinDisplays();
+    }
+
+    async function saveWalletStateToSupabase(coinsVal, starsVal) {
+      if (!currentUser) return;
+      const cleanCoins = Math.max(0, Math.floor(Number(coinsVal) || 0));
+      const cleanStars = Math.max(0, Math.floor(Number(starsVal) || 0));
+
+      const { error } = await supabaseClient
+        .from('player_wallets')
+        .upsert([{
+          user_id: currentUser.id,
+          coins: cleanCoins,
+          green_stars: cleanStars,
+          updated_at: new Date().toISOString()
+        }], { onConflict: 'user_id' });
+
+      if (error) {
+        console.error('Wallet upsert error:', error);
+      }
     }
 
     async function loadUserWalletCoins(user) {
       if (!user) {
         savedWalletCoins = 0;
-        syncMenuAndStoreCoinDisplays();
+        savedWalletGreenStars = 0;
+        syncMenuCoinDisplays();
         return 0;
       }
 
       const { data, error } = await supabaseClient
         .from('player_wallets')
-        .select('coins')
+        .select('coins, green_stars')
         .eq('user_id', user.id)
         .maybeSingle();
 
       if (error) {
         console.error('Wallet load error:', error);
-        syncMenuAndStoreCoinDisplays();
+        syncMenuCoinDisplays();
         return savedWalletCoins;
       }
 
-      if (data && typeof data.coins !== 'undefined') {
+      if (data) {
         savedWalletCoins = Math.max(0, Math.floor(Number(data.coins) || 0));
+        savedWalletGreenStars = Math.max(0, Math.floor(Number(data.green_stars) || 0));
       } else {
         savedWalletCoins = 0;
-        await supabaseClient
-          .from('player_wallets')
-          .upsert([{
-            user_id: user.id,
-            coins: 0,
-            updated_at: new Date().toISOString()
-          }], { onConflict: 'user_id' });
+        savedWalletGreenStars = 0;
+        await saveWalletStateToSupabase(0, 0);
       }
 
-      syncMenuAndStoreCoinDisplays();
+      syncMenuCoinDisplays();
+      syncGreenStarsUI(getCurrentTotalScore(), false);
       renderCoinsHud();
       return savedWalletCoins;
     }
 
     async function addCoinsToUserWallet(deltaCoins) {
-      const addAmount = Math.max(0, Math.floor(Number(deltaCoins) || 0));
-      if (!currentUser || addAmount <= 0) return;
+      const addAmount = Math.floor(Number(deltaCoins) || 0);
+      if (!currentUser || addAmount === 0) return;
 
       pendingCoinDelta += addAmount;
-      syncMenuAndStoreCoinDisplays();
+      syncMenuCoinDisplays();
 
       if (walletFlushPromise) {
         return walletFlushPromise;
       }
 
       walletFlushPromise = (async () => {
-        while (pendingCoinDelta > 0 && currentUser) {
+        while (pendingCoinDelta !== 0 && currentUser) {
           const chunk = pendingCoinDelta;
           pendingCoinDelta = 0;
 
           const { data: latestRow, error: fetchError } = await supabaseClient
             .from('player_wallets')
-            .select('coins')
+            .select('coins, green_stars')
             .eq('user_id', currentUser.id)
             .maybeSingle();
 
@@ -1270,13 +1644,19 @@
             ? Math.max(0, Math.floor(Number(latestRow.coins) || 0))
             : Math.max(0, Math.floor(Number(savedWalletCoins) || 0));
 
-          const updatedTotal = baseDbCoins + chunk;
+          const baseDbStars = latestRow && typeof latestRow.green_stars !== 'undefined'
+            ? Math.max(0, Math.floor(Number(latestRow.green_stars) || 0))
+            : Math.max(0, Math.floor(Number(savedWalletGreenStars) || 0));
+
+          const updatedTotal = Math.max(0, baseDbCoins + chunk);
+          const updatedStars = Math.max(baseDbStars, getTotalGreenStars());
 
           const { error: upsertError } = await supabaseClient
             .from('player_wallets')
             .upsert([{
               user_id: currentUser.id,
               coins: updatedTotal,
+              green_stars: updatedStars,
               updated_at: new Date().toISOString()
             }], { onConflict: 'user_id' });
 
@@ -1287,7 +1667,10 @@
           }
 
           savedWalletCoins = updatedTotal;
-          runCoinsEarned = Math.max(0, runCoinsEarned - chunk);
+          savedWalletGreenStars = updatedStars;
+          if (chunk > 0) {
+            runCoinsEarned = Math.max(0, runCoinsEarned - chunk);
+          }
           renderCoinsHud();
         }
       })().finally(() => {
@@ -1297,28 +1680,201 @@
       return walletFlushPromise;
     }
 
-    function openStoreModal() {
-      closeSideMenu();
-      closeLeaderboardModal();
-      if (currentUser) {
-        loadUserWalletCoins(currentUser);
-      }
-      syncMenuAndStoreCoinDisplays();
-      syncGreenStarsUI(getCurrentTotalScore(), false);
-      document.getElementById('storeModal').style.display = 'block';
+    // ================= CUSTOM HUB & SUB-PAGES =================
+    function hideAllCustomViews() {
+      activeCustomView = null;
+      document.getElementById('customHubPage').style.display = 'none';
+      document.getElementById('charactersPage').style.display = 'none';
+      document.getElementById('boostsPage').style.display = 'none';
     }
 
-    function closeStoreModal() {
-      document.getElementById('storeModal').style.display = 'none';
+    function openCustomHubPage() {
+      closeSideMenu();
+      closeTasksModal();
+      closeLeaderboardModal();
+      hideAllCustomViews();
+      activeCustomView = 'hub';
+      document.getElementById('lobbyScreen').style.display = 'none';
+      document.getElementById('hubCharSummary').textContent = `Active: ${getSelectedCharacter().name} — Pick a character & see how to play.`;
+      document.getElementById('hubBoostSummary').textContent = `Score Mult: ${getScoreMultiplier().toFixed(1)}x | Coin Mult: ${getCoinMultiplier().toFixed(3)}x`;
+      document.getElementById('customHubPage').style.display = 'flex';
+    }
+
+    function openCharactersPage() {
+      hideAllCustomViews();
+      activeCustomView = 'characters';
+      renderCharacterGrid();
+      document.getElementById('charactersPage').style.display = 'flex';
+    }
+
+    function openBoostsPage() {
+      hideAllCustomViews();
+      activeCustomView = 'boosts';
+      renderBoostsPage();
+      document.getElementById('boostsPage').style.display = 'flex';
+    }
+
+    function closeAllCustomPages() {
+      hideAllCustomViews();
+      if (playMode && !gameStarted) {
+        document.getElementById('lobbyScreen').style.display = 'flex';
+        syncLobbyStats();
+      }
+    }
+
+    function renderCharacterGrid() {
+      const grid = document.getElementById('charGrid');
+      const statusEl = document.getElementById('customActiveStatus');
+      if (!grid) return;
+
+      const activeChar = getSelectedCharacter();
+      if (statusEl) {
+        statusEl.textContent = `Active: ${activeChar.name} — Tap any unlocked character to equip.`;
+      }
+
+      grid.innerHTML = CHARACTERS.map((char, idx) => {
+        const isSelected = char.id === activeChar.id;
+        const cardClasses = ['char-page-card'];
+        if (isSelected) cardClasses.push('selected');
+        if (!char.unlocked) cardClasses.push('locked');
+
+        const tagText = !char.unlocked
+          ? 'Coming Soon'
+          : (isSelected ? '✓ Selected' : 'Select');
+
+        const fallbackId = `charFallback_${idx}`;
+
+        return `
+          <div class="${cardClasses.join(' ')}" onclick="selectCharacter('${char.id}')">
+            <div class="char-card-top">
+              <div class="char-name">${escapeHtml(char.name)}</div>
+              <div class="char-tag">${tagText}</div>
+            </div>
+            <div class="char-image-slot">
+              <img
+                src="${escapeHtml(char.imageUrl)}"
+                alt="${escapeHtml(char.name)}"
+                onload="this.style.display='block'; document.getElementById('${fallbackId}').style.display='none';"
+                onerror="this.style.display='none'; document.getElementById('${fallbackId}').style.display='flex';"
+              />
+              <div id="${fallbackId}" class="char-preview-fallback" style="background: ${char.bannerGradient}; display: flex;">
+                <div class="char-preview-emoji">${char.icon}</div>
+                <div class="char-preview-caption">${escapeHtml(char.name)}</div>
+                <div class="char-preview-file">${escapeHtml(char.imageUrl)}</div>
+              </div>
+            </div>
+            <div class="char-howto-play">${escapeHtml(char.howToPlay)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectCharacter(charId) {
+      const chosen = CHARACTERS.find(c => c.id === charId);
+      if (!chosen) return;
+      if (!chosen.unlocked) {
+        showToast(`${chosen.name} is coming in a future update.`, '#fbbf24');
+        return;
+      }
+      selectedCharacterId = chosen.id;
+      localStorage.setItem('railRunnerSelectedChar', selectedCharacterId);
+      applyCharacterAppearance(chosen);
+      renderCharacterGrid();
+      syncLobbyStats();
+      showToast(`Selected ${chosen.name}!`, '#4ade80');
+    }
+
+    async function buyScoreBoost() {
+      const availableCoins = currentUser ? getTotalAccountCoins() : runCoinsEarned;
+      if (availableCoins < SCORE_BOOST_COST) {
+        showToast(`Need ${SCORE_BOOST_COST.toLocaleString()} coins to buy Score Boost.`, '#ef4444');
+        return;
+      }
+
+      if (currentUser) {
+        await addCoinsToUserWallet(-SCORE_BOOST_COST);
+      } else {
+        runCoinsEarned -= SCORE_BOOST_COST;
+        renderCoinsHud();
+      }
+
+      scoreBoostPurchases += 1;
+      localStorage.setItem('railRunnerScoreBoosts', String(scoreBoostPurchases));
+      syncMultipliersUI();
+      renderBoostsPage();
+      showToast(`Score multiplier is now ${getScoreMultiplier().toFixed(1)}x!`, '#4ade80');
+    }
+
+    function renderBoostsPage() {
+      const grid = document.getElementById('boostsGrid');
+      const walletLine = document.getElementById('boostsWalletLine');
+      if (!grid) return;
+
+      const availableCoins = currentUser ? getTotalAccountCoins() : runCoinsEarned;
+      const totalStars = getTotalGreenStars();
+      const scoreMult = getScoreMultiplier();
+      const coinMult = getCoinMultiplier();
+      const blocks50 = Math.floor(totalStars / GREEN_STAR_COIN_BLOCK);
+
+      if (walletLine) {
+        walletLine.textContent = `Available Coins: ${availableCoins.toLocaleString()} 🪙 | Green Stars: ${totalStars.toLocaleString()} 🟢⭐`;
+      }
+
+      const canBuyScoreBoost = availableCoins >= SCORE_BOOST_COST;
+
+      grid.innerHTML = `
+        <div class="boost-card">
+          <div class="boost-card-top">
+            <div class="boost-title">1. Score Multiplier (+0.1x)</div>
+            <div class="boost-badge gold">1,500 🪙</div>
+          </div>
+          <div class="boost-desc">
+            Increases your score multiplier by <strong>+0.1</strong> each purchase (starts at <strong>1.0x</strong>, then <strong>1.1x</strong>, <strong>1.2x</strong>...).
+          </div>
+          <div class="boost-stat-line">Current Score Multiplier: ${scoreMult.toFixed(1)}x (Bought: ${scoreBoostPurchases})</div>
+          <button class="action-btn gold" type="button" ${canBuyScoreBoost ? '' : 'disabled'} onclick="buyScoreBoost()">
+            ${canBuyScoreBoost ? 'Buy Boost (1,500 🪙)' : 'Not Enough Coins (1,500 🪙)'}
+          </button>
+        </div>
+
+        <div class="boost-card">
+          <div class="boost-card-top">
+            <div class="boost-title">2. Green Star Coin Boost</div>
+            <div class="boost-badge">+0.025x / 50 🟢⭐</div>
+          </div>
+          <div class="boost-desc">
+            Automatically adds <strong>+0.025x</strong> to your coin multiplier for every <strong>50 Green Stars</strong> you earn.
+          </div>
+          <div class="boost-stat-line">
+            Current Coin Multiplier: ${coinMult.toFixed(3)}x (${blocks50} × 50 🟢⭐)
+          </div>
+          <div class="char-howto-play">
+            🟢 Progress: ${totalStars.toLocaleString()} Green Stars (${totalStars % GREEN_STAR_COIN_BLOCK}/${GREEN_STAR_COIN_BLOCK} toward next +0.025x)
+          </div>
+        </div>
+      `;
+    }
+
+    // ================= TASKS MODAL (FUTURE) =================
+    function openTasksModal() {
+      closeSideMenu();
+      closeLeaderboardModal();
+      hideAllCustomViews();
+      document.getElementById('tasksModal').style.display = 'block';
+    }
+
+    function closeTasksModal() {
+      document.getElementById('tasksModal').style.display = 'none';
     }
 
     function openSideMenu() {
-      closeStoreModal();
+      closeTasksModal();
       closeLeaderboardModal();
+      hideAllCustomViews();
       if (currentUser) {
         loadUserWalletCoins(currentUser);
       }
-      syncMenuAndStoreCoinDisplays();
+      syncMenuCoinDisplays();
       syncGreenStarsUI(getCurrentTotalScore(), false);
       document.getElementById('sideMenuBackdrop').style.display = 'block';
       document.getElementById('sideMenuPanel').style.display = 'flex';
@@ -1386,6 +1942,9 @@
       score = getCurrentTotalScore();
       document.getElementById('score').innerText = score.toFixed(2);
       syncGreenStarsUI(score, true);
+      if (currentUser) {
+        await saveWalletStateToSupabase(getTotalAccountCoins(), getTotalGreenStars());
+      }
       pulseHudStat();
       spawnRewardPopup(entry.badgeText || 'BOOST!');
       showToast(entry.message, '#4ade80');
@@ -1412,21 +1971,15 @@
 
       const isLoggedIn = Boolean(currentUser);
 
-      if (authRequiredBox) {
-        authRequiredBox.style.display = isLoggedIn ? 'none' : 'block';
-      }
-      if (saveScoreControls) {
-        saveScoreControls.style.display = isLoggedIn ? 'flex' : 'none';
-      }
+      if (authRequiredBox) authRequiredBox.style.display = isLoggedIn ? 'none' : 'block';
+      if (saveScoreControls) saveScoreControls.style.display = isLoggedIn ? 'flex' : 'none';
       if (pseudoInput) {
         pseudoInput.disabled = !isLoggedIn || currentRunSaved;
         if (isLoggedIn && !pseudoInput.value.trim()) {
           pseudoInput.value = getGooglePlayerLabel(currentUser);
         }
       }
-      if (saveScoreBtn) {
-        saveScoreBtn.disabled = !isLoggedIn || currentRunSaved;
-      }
+      if (saveScoreBtn) saveScoreBtn.disabled = !isLoggedIn || currentRunSaved;
       if (!isLoggedIn && statusEl && document.getElementById('gameOver').style.display === 'block') {
         statusEl.textContent = 'Score saving is locked for guests.';
       }
@@ -1458,7 +2011,7 @@
         sideGoogleBtn.style.display = 'none';
         sideLogoutBtn.style.display = 'inline-block';
         hudUserLine.textContent = `Account: ${displayName}`;
-        sideAuthNote.textContent = `Signed in as ${currentUser.email || displayName}. Coins accumulate in your account.`;
+        sideAuthNote.textContent = `Signed in as ${currentUser.email || displayName}. Coins & stars saved.`;
 
         await loadUserWalletCoins(currentUser);
         if (runCoinsEarned > 0) {
@@ -1466,15 +2019,16 @@
         }
       } else {
         savedWalletCoins = 0;
+        savedWalletGreenStars = 0;
         sideAuthBadge.style.display = 'none';
         sideAuthAvatar.style.display = 'none';
         sideGoogleBtn.style.display = 'inline-block';
         sideLogoutBtn.style.display = 'none';
         hudUserLine.textContent = 'Guest (Score & coin saving locked)';
-        sideAuthNote.textContent = 'Sign in with your Google email to save coins and scores.';
+        sideAuthNote.textContent = 'Sign in with your Google email to save coins, stars & scores.';
       }
 
-      syncMenuAndStoreCoinDisplays();
+      syncMenuCoinDisplays();
       syncSaveScoreAccessUI();
     }
 
@@ -1500,15 +2054,18 @@
     }
 
     async function signOutGoogle() {
-      if (currentUser && runCoinsEarned > 0) {
-        await addCoinsToUserWallet(runCoinsEarned);
+      if (currentUser) {
+        if (runCoinsEarned > 0) {
+          await addCoinsToUserWallet(runCoinsEarned);
+        } else {
+          await saveWalletStateToSupabase(savedWalletCoins, getTotalGreenStars());
+        }
       }
       const { error } = await supabaseClient.auth.signOut();
-      if (error) {
-        console.error('Sign out error:', error);
-      }
+      if (error) console.error('Sign out error:', error);
       runCoinsEarned = 0;
       savedWalletCoins = 0;
+      savedWalletGreenStars = 0;
       renderCoinsHud();
       await applyAuthUI(null);
       showToast('Signed out.', '#94a3b8');
@@ -1547,6 +2104,8 @@
 
       if (runCoinsEarned > 0) {
         await addCoinsToUserWallet(runCoinsEarned);
+      } else {
+        await saveWalletStateToSupabase(savedWalletCoins, getTotalGreenStars());
       }
 
       const pseudoInput = document.getElementById('playerPseudoInput');
@@ -1585,7 +2144,8 @@
     }
 
     async function openLeaderboardModal() {
-      closeStoreModal();
+      closeTasksModal();
+      hideAllCustomViews();
       const modal = document.getElementById('leaderboardModal');
       const tbody = document.getElementById('leaderboardTableBody');
       const statusEl = document.getElementById('leaderboardStatus');
@@ -1615,7 +2175,7 @@
       tbody.innerHTML = data.map((row, idx) => {
         const medal = idx === 0 ? '🥇 ' : idx === 1 ? '🥈 ' : idx === 2 ? '🥉 ' : '';
         const rowScore = Number(row.score) || 0;
-        const rowStars = calculateGreenStars(rowScore);
+        const rowStars = calculateGreenStarsFromScore(rowScore);
         return `
           <tr>
             <td>${medal}${idx + 1}</td>
@@ -1758,15 +2318,8 @@
 
     const LANES = [-2.5, 0, 2.5];
 
-    const groundMat = new THREE.MeshStandardMaterial({
-      color: 0x3b7a3e,
-      roughness: 0.85,
-      metalness: 0.1
-    });
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(240, 260, 8, 8),
-      groundMat
-    );
+    const groundMat = new THREE.MeshStandardMaterial({ color: 0x3b7a3e, roughness: 0.85, metalness: 0.1 });
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 260, 8, 8), groundMat);
     ground.rotation.x = -Math.PI / 2;
     ground.position.set(0, -0.22, -90);
     ground.receiveShadow = true;
@@ -1811,12 +2364,12 @@
       }
     }
 
-    function createBackJerseyTexture() {
+    function createBackJerseyTexture(charConfig) {
       const canvas = document.createElement('canvas');
       canvas.width = 256;
       canvas.height = 256;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#c62828';
+      ctx.fillStyle = charConfig.canvasBg || '#c62828';
       ctx.fillRect(0, 0, 256, 256);
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 6;
@@ -1827,7 +2380,7 @@
       ctx.textBaseline = 'middle';
       ctx.fillText('CR7', 128, 76);
       ctx.font = 'bold 116px Arial';
-      ctx.fillText('7', 128, 174);
+      ctx.fillText(charConfig.numberText || '7', 128, 174);
       const tex = new THREE.CanvasTexture(canvas);
       tex.needsUpdate = true;
       return tex;
@@ -1839,19 +2392,19 @@
     scene.add(player);
 
     const skinMat = new THREE.MeshStandardMaterial({ color: 0xd99b66, roughness: 0.65 });
-    const redMat = new THREE.MeshStandardMaterial({ color: 0xc62828, roughness: 0.55 });
+    const jerseyMat = new THREE.MeshStandardMaterial({ color: 0xc62828, roughness: 0.55 });
     const whiteTrimMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
     const hairMat = new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.8 });
     const shoeMat = new THREE.MeshStandardMaterial({ color: 0xffd400, roughness: 0.45 });
     const soleMat = new THREE.MeshStandardMaterial({ color: 0xf5f5f5, roughness: 0.7 });
     const backJerseyMat = new THREE.MeshBasicMaterial({
-      map: createBackJerseyTexture(),
+      map: createBackJerseyTexture(getSelectedCharacter()),
       polygonOffset: true,
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -1
     });
 
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.02, 0.54), redMat);
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.02, 0.54), jerseyMat);
     torso.position.y = 1.16;
     torso.castShadow = true;
     cr7Body.add(torso);
@@ -1885,7 +2438,7 @@
     function makeArm(xPos) {
       const pivot = new THREE.Group();
       pivot.position.set(xPos, 1.58, 0);
-      const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.26, 0.3), redMat);
+      const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.26, 0.3), jerseyMat);
       sleeve.position.y = -0.12;
       sleeve.castShadow = true;
       const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.05, 0.31), whiteTrimMat);
@@ -1904,10 +2457,10 @@
     function makeLeg(xPos) {
       const pivot = new THREE.Group();
       pivot.position.set(xPos, 0.66, 0);
-      const shortMesh = new THREE.Mesh(new THREE.BoxGeometry(0.37, 0.26, 0.42), redMat);
+      const shortMesh = new THREE.Mesh(new THREE.BoxGeometry(0.37, 0.26, 0.42), jerseyMat);
       shortMesh.position.y = -0.1;
       shortMesh.castShadow = true;
-      const sockMesh = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.46, 0.28), redMat);
+      const sockMesh = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.46, 0.28), jerseyMat);
       sockMesh.position.y = -0.42;
       sockMesh.castShadow = true;
       const shoeMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.5), shoeMat);
@@ -1922,6 +2475,19 @@
 
     const leftLeg = makeLeg(-0.24);
     const rightLeg = makeLeg(0.24);
+
+    function applyCharacterAppearance(charConfig) {
+      if (!charConfig) return;
+      jerseyMat.color.setHex(charConfig.jerseyHex);
+      shoeMat.color.setHex(charConfig.bootHex);
+      if (backJerseyMat.map) {
+        backJerseyMat.map.dispose();
+      }
+      backJerseyMat.map = createBackJerseyTexture(charConfig);
+      backJerseyMat.needsUpdate = true;
+    }
+
+    applyCharacterAppearance(getSelectedCharacter());
 
     function createLampPost() {
       const lamp = new THREE.Group();
@@ -2002,11 +2568,7 @@
       const bodyMat = new THREE.MeshStandardMaterial({ color: 0xd90429, roughness: 0.4 });
       const stripeMat = new THREE.MeshStandardMaterial({ color: 0x1565c0, roughness: 0.5 });
       const roofMat = new THREE.MeshStandardMaterial({ color: 0x37474f, roughness: 0.6 });
-      const lightMat = new THREE.MeshStandardMaterial({
-        color: 0xfff59d,
-        emissive: 0xffd54f,
-        emissiveIntensity: 0.6
-      });
+      const lightMat = new THREE.MeshStandardMaterial({ color: 0xfff59d, emissive: 0xffd54f, emissiveIntensity: 0.6 });
 
       const wagon = new THREE.Mesh(new THREE.BoxGeometry(1.95, 2.55, 4.6), bodyMat);
       wagon.position.set(0, 1.32, 0);
@@ -2184,7 +2746,8 @@
     let sidePropTimer = 0;
 
     function computeScore(elapsedSec, dist, coinsTotal) {
-      return (elapsedSec * dist + 1.5 * coinsTotal) / 9;
+      const base = (elapsedSec * dist + 1.5 * coinsTotal) / 9;
+      return base * getScoreMultiplier();
     }
 
     function updateDynamicSkyAtmosphere() {
@@ -2211,33 +2774,73 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     }
 
-    function selectMode(mode) {
-      playMode = mode;
-      document.getElementById('startMenu').style.display = 'none';
-      document.getElementById('ui').style.display = 'block';
-      document.getElementById('topActions').style.display = 'flex';
+    function showLobbyScreen() {
+      inLobbyScreen = true;
+      hideAllCustomViews();
       closeSideMenu();
       closeLeaderboardModal();
-      closeStoreModal();
+      closeTasksModal();
+      stopMp3Music();
+      gameStarted = false;
+      gameOver = false;
 
-      if (mode === 'pc') {
-        document.getElementById('mobileControls').style.display = 'none';
-      } else {
-        document.getElementById('mobileControls').style.display = 'flex';
+      document.getElementById('startMenu').style.display = 'none';
+      document.getElementById('lobbyScreen').style.display = 'flex';
+      document.getElementById('ui').style.display = 'none';
+      document.getElementById('topActions').style.display = 'none';
+      document.getElementById('mobileControls').style.display = 'none';
+      document.getElementById('gameOver').style.display = 'none';
+
+      if (currentUser) {
+        loadUserWalletCoins(currentUser);
       }
+      syncLobbyStats();
+      adjustCameraForDevice();
+    }
+
+    function startRunFromLobby() {
+      if (!playMode) return;
+      inLobbyScreen = false;
+      hideAllCustomViews();
+      closeSideMenu();
+      closeLeaderboardModal();
+      closeTasksModal();
+
+      document.getElementById('lobbyScreen').style.display = 'none';
+      document.getElementById('ui').style.display = 'block';
+      document.getElementById('topActions').style.display = 'flex';
+      document.getElementById('mobileControls').style.display = playMode === 'mobile' ? 'flex' : 'none';
 
       adjustCameraForDevice();
       resetGame();
-      showToast(mode === 'pc' ? 'PC Mode: Use Arrow Keys' : 'Mobile Mode: Buttons & Swipe', '#ffd166');
+      ensureGameStarted();
+      showToast(`Playing ${getSelectedCharacter().name}!`, '#4ade80');
+    }
+
+    function returnToLobby() {
+      resetGame();
+      showLobbyScreen();
+    }
+
+    function selectMode(mode) {
+      playMode = mode;
+      if (currentUser) {
+        loadUserWalletCoins(currentUser);
+      }
+      showLobbyScreen();
+      showToast(mode === 'pc' ? 'PC Mode selected' : 'Mobile Mode selected', '#ffd166');
     }
 
     function backToDeviceMenu() {
+      inLobbyScreen = false;
+      hideAllCustomViews();
       closeSideMenu();
       closeLeaderboardModal();
-      closeStoreModal();
+      closeTasksModal();
       stopMp3Music();
       playMode = null;
       gameStarted = false;
+      document.getElementById('lobbyScreen').style.display = 'none';
       document.getElementById('startMenu').style.display = 'flex';
       document.getElementById('ui').style.display = 'none';
       document.getElementById('topActions').style.display = 'none';
@@ -2246,7 +2849,7 @@
     }
 
     function ensureGameStarted() {
-      if (!playMode || gameOver) return;
+      if (!playMode || gameOver || inLobbyScreen || activeCustomView) return;
       if (!gameStarted) {
         gameStarted = true;
         startTime = Date.now();
@@ -2255,7 +2858,7 @@
     }
 
     function moveLeft() {
-      if (!playMode || gameOver) return;
+      if (!playMode || gameOver || inLobbyScreen || activeCustomView) return;
       ensureGameStarted();
       if (currentLane > 0) {
         currentLane--;
@@ -2264,7 +2867,7 @@
     }
 
     function moveRight() {
-      if (!playMode || gameOver) return;
+      if (!playMode || gameOver || inLobbyScreen || activeCustomView) return;
       ensureGameStarted();
       if (currentLane < 2) {
         currentLane++;
@@ -2273,7 +2876,7 @@
     }
 
     function triggerJump() {
-      if (!playMode || gameOver) return;
+      if (!playMode || gameOver || inLobbyScreen || activeCustomView) return;
       ensureGameStarted();
       if (isGrounded) {
         velocityY = jumpForce;
@@ -2283,7 +2886,7 @@
     }
 
     function triggerSlide() {
-      if (!playMode || gameOver) return;
+      if (!playMode || gameOver || inLobbyScreen || activeCustomView) return;
       ensureGameStarted();
       startSlide();
     }
@@ -2292,7 +2895,7 @@
       if (type === 'train') return { hx: 0.98, hy: 1.35, hz: 2.3, cy: 1.35 };
       if (type === 'car') return { hx: 0.89, hy: 0.78, hz: 1.8, cy: 0.78 };
       if (type === 'low_wood') return { hx: 0.92, hy: 0.45, hz: 0.35, cy: 0.45 };
-      return { hx: 0.42, hy: 0.42, hz: 0.65, cy: 1.85 }; // red_bird
+      return { hx: 0.42, hy: 0.42, hz: 0.65, cy: 1.85 };
     }
 
     function spawnRow() {
@@ -2372,13 +2975,14 @@
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        closeStoreModal();
+        closeAllCustomPages();
+        closeTasksModal();
         closeLeaderboardModal();
         closeSideMenu();
         return;
       }
 
-      if (playMode !== 'pc' || gameOver) return;
+      if (playMode !== 'pc' || gameOver || inLobbyScreen || activeCustomView) return;
       const activeTag = document.activeElement ? document.activeElement.tagName : '';
       if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
 
@@ -2405,20 +3009,14 @@
         btn.classList.add('pressed');
         action();
       }, { passive: false });
-      btn.addEventListener('touchend', () => {
-        btn.classList.remove('pressed');
-      });
+      btn.addEventListener('touchend', () => btn.classList.remove('pressed'));
       btn.addEventListener('mousedown', (e) => {
         e.preventDefault();
         btn.classList.add('pressed');
         action();
       });
-      btn.addEventListener('mouseup', () => {
-        btn.classList.remove('pressed');
-      });
-      btn.addEventListener('mouseleave', () => {
-        btn.classList.remove('pressed');
-      });
+      btn.addEventListener('mouseup', () => btn.classList.remove('pressed'));
+      btn.addEventListener('mouseleave', () => btn.classList.remove('pressed'));
     }
 
     bindTouchButton('btnLeft', moveLeft);
@@ -2431,7 +3029,7 @@
     let swipedThisTouch = false;
 
     window.addEventListener('touchstart', (e) => {
-      if (playMode !== 'mobile' || gameOver) return;
+      if (playMode !== 'mobile' || gameOver || inLobbyScreen || activeCustomView) return;
       if (e.target.closest('button')) return;
       const t = e.touches[0];
       touchStartX = t.clientX;
@@ -2440,7 +3038,7 @@
     }, { passive: true });
 
     window.addEventListener('touchmove', (e) => {
-      if (playMode !== 'mobile' || gameOver || swipedThisTouch) return;
+      if (playMode !== 'mobile' || gameOver || inLobbyScreen || activeCustomView || swipedThisTouch) return;
       if (e.target.closest('button')) return;
       const t = e.touches[0];
       const dx = t.clientX - touchStartX;
@@ -2464,9 +3062,7 @@
         isSliding = true;
         cr7Body.rotation.x = Math.PI / 2;
         cr7Body.position.y = 0.35;
-        if (!isGrounded) {
-          velocityY = -0.35;
-        }
+        if (!isGrounded) velocityY = -0.35;
         slideTimer = slideDuration;
       }
     }
@@ -2490,6 +3086,8 @@
         spawnSidePropsRow(z);
       }
 
+      applyCharacterAppearance(getSelectedCharacter());
+
       currentLane = 1;
       targetX = LANES[currentLane];
       player.position.set(0, 0, 0);
@@ -2502,18 +3100,20 @@
       currentRunSaved = false;
       lastFinalScore = 0;
       bonusScore = 0;
-      highestGreenStarsReached = 0;
+      highestGreenStarsReached = savedWalletGreenStars;
       usedCodesThisRun = new Set();
       carSpawnCount = 0;
       speed = 0.38;
       distance = 0;
       runCoinsEarned = 0;
+      runCoinRemainder = 0;
       score = 0;
       spawnTimer = 0;
       sidePropTimer = 0;
 
       renderCoinsHud();
       syncGreenStarsUI(0, false);
+      syncMultipliersUI();
       document.getElementById('score').innerText = '0.00';
       document.getElementById('saveScoreStatus').textContent = '';
       document.getElementById('codeFeedback').textContent = '';
@@ -2536,7 +3136,7 @@
       animTime += gameStarted ? stepFactor * 0.25 : 0.04 * dt;
       updateDynamicSkyAtmosphere();
 
-      if (playMode && !gameOver) {
+      if (playMode && !gameOver && !inLobbyScreen && !activeCustomView) {
         player.position.x += (targetX - player.position.x) * Math.min(1, 0.22 * dt);
 
         velocityY += gravity * dt;
@@ -2585,7 +3185,7 @@
         }
       }
 
-      if (gameStarted && !gameOver) {
+      if (gameStarted && !gameOver && !inLobbyScreen && !activeCustomView) {
         distance += stepFactor * 0.5;
         speed = Math.min(0.85, 0.38 + distance * 0.00025);
 
@@ -2644,13 +3244,17 @@
           if (playerBox.intersectsBox(obsBox)) {
             gameOver = true;
             stopMp3Music();
-            if (currentUser && runCoinsEarned > 0) {
-              addCoinsToUserWallet(runCoinsEarned);
-            }
             const finalElapsedSec = (Date.now() - startTime) / 1000;
             const finalScore = computeScore(finalElapsedSec, distance, getTotalAccountCoins()) + bonusScore;
             lastFinalScore = Number(finalScore.toFixed(2));
             syncGreenStarsUI(lastFinalScore, false);
+            if (currentUser) {
+              if (runCoinsEarned > 0) {
+                addCoinsToUserWallet(runCoinsEarned);
+              } else {
+                saveWalletStateToSupabase(savedWalletCoins, getTotalGreenStars());
+              }
+            }
             renderCoinsHud();
             document.getElementById('gameOver').style.display = 'block';
             syncSaveScoreAccessUI();
@@ -2672,10 +3276,14 @@
           coinBox.max.set(coinCenter.x + 0.6, coinCenter.y + 0.6, coinCenter.z + 0.6);
 
           if (playerBox.intersectsBox(coinBox)) {
-            runCoinsEarned++;
+            const coinGainExact = getCoinMultiplier() + runCoinRemainder;
+            const wholeCoins = Math.max(1, Math.floor(coinGainExact));
+            runCoinRemainder = Math.max(0, coinGainExact - wholeCoins);
+
+            runCoinsEarned += wholeCoins;
             renderCoinsHud();
             if (currentUser) {
-              addCoinsToUserWallet(1);
+              addCoinsToUserWallet(wholeCoins);
             }
             scene.remove(coin);
             coins.splice(i, 1);
